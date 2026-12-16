@@ -188,9 +188,9 @@ extract() {
 # 🐙 Função para configurar GitHub CLI token
 # Uso: ghtoken
 # Alias: dotfiles_ghtoken
-# Descrição: Configura o GH_TOKEN no arquivo ~/.zshrc.local de forma interativa.
+# Descrição: Configura o GH_TOKEN no arquivo ~/.zshenv.local de forma interativa.
 # O token é salvo de forma segura com permissões restritas (600).
-# O arquivo .zshrc.local persiste mesmo quando atualiza os dotfiles.
+# O arquivo .zshenv.local persiste mesmo quando atualiza os dotfiles.
 # Dependências: gh (GitHub CLI)
 # =====================================================================================
 ghtoken() {
@@ -229,47 +229,47 @@ ghtoken() {
         return 1
     fi
 
-    local zshrc_local="$HOME/.zshrc.local"
+    local zshenv_local="$HOME/.zshenv.local"
 
-    # Criar .zshrc.local se não existir (baseado no template)
-    if [[ ! -f "$zshrc_local" ]]; then
-        cat > "$zshrc_local" << 'EOF'
+    # Criar .zshenv.local se não existir
+    if [[ ! -f "$zshenv_local" ]]; then
+        cat > "$zshenv_local" << 'EOF'
 # =====================================================================================
-# 🐚 .zshrc.local - Configurações locais do Zsh
+# 🔐 .zshenv.local - Variáveis de ambiente locais do Zsh
 #
-# Copie este arquivo para ~/.zshrc.local e adapte conforme necessário.
-# O arquivo .zshrc.local é incluído automaticamente pelo .zshrc e NÃO é versionado.
-#
-# Exemplos de uso:
-# - Variáveis de ambiente sensíveis (tokens, chaves de API)
-# - Aliases e funções pessoais
-# - Configurações específicas da máquina
-# - Paths customizados
+# Carregado por ~/.zshenv em TODA invocação do zsh (interativa ou não).
+# Use-o para configurações específicas da máquina que NÃO devem ir para o repositório.
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # =====================================================================================
 
 EOF
-        chmod 600 "$zshrc_local"
     fi
+    chmod 600 "$zshenv_local"
 
     # Validar que o arquivo existe
-    if [[ ! -f "$zshrc_local" ]]; then
-        echo "❌ Não foi possível criar $zshrc_local"
+    if [[ ! -f "$zshenv_local" ]]; then
+        echo "❌ Não foi possível criar $zshenv_local"
         echo ""
         return 1
     fi
 
     # Atualizar ou adicionar o token
-    if grep -q "export GH_TOKEN=" "$zshrc_local"; then
+    if grep -q "export GH_TOKEN=" "$zshenv_local"; then
         # Token já existe, atualizar
-        sed -i.bak "s|export GH_TOKEN=.*|export GH_TOKEN=\"$token\"|g" "$zshrc_local"
-        rm -f "$zshrc_local.bak"
+        sed -i.bak "s|export GH_TOKEN=.*|export GH_TOKEN=\"$token\"|g" "$zshenv_local"
+        rm -f "$zshenv_local.bak"
     else
         # Token não existe, adicionar
-        echo "" >> "$zshrc_local"
-        echo "# GitHub CLI Token" >> "$zshrc_local"
-        echo "export GH_TOKEN=\"$token\"" >> "$zshrc_local"
+        echo "" >> "$zshenv_local"
+        echo "# GitHub CLI Token" >> "$zshenv_local"
+        echo "export GH_TOKEN=\"$token\"" >> "$zshenv_local"
+    fi
+
+    # Migrar token antigo do .zshrc.local (que só é lido em shells interativos)
+    if [[ -f "$HOME/.zshrc.local" ]] && grep -q "export GH_TOKEN=" "$HOME/.zshrc.local"; then
+        sed -i.bak '/^export GH_TOKEN=/d' "$HOME/.zshrc.local"
+        rm -f "$HOME/.zshrc.local.bak"
     fi
 
     # Validar token
@@ -282,7 +282,7 @@ EOF
         export GH_TOKEN="$token"
 
         echo "🐙 GitHub CLI configurado!"
-        echo "   Arquivo: $zshrc_local"
+        echo "   Arquivo: $zshenv_local"
         echo "   Você já pode usar: gh pr create, gh issue list, etc."
         echo ""
         return 0
