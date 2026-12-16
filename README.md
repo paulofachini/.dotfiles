@@ -219,6 +219,18 @@ Você pode adicionar outros arquivos seguindo esse padrão. Comentários (linhas
 dotfiles_reload
 ```
 
+### 🤖 Instruções para agentes de IA (OpenCode)
+
+As instruções são carregadas em camadas e **combinadas** pelo OpenCode:
+
+- `~/.config/opencode/AGENTS.md`: instruções globais da máquina (normalmente da empresa). **Não são alteradas por este projeto.**
+- `~/AGENTS.md`: suas preferências pessoais, vindas de `global/AGENTS.md`.
+- `AGENTS.md`: regras específicas deste repositório.
+
+A skill `diretrizes-codificacao` fica em `~/.agents/skills/diretrizes-codificacao/` e é descoberta automaticamente pelo OpenCode.
+
+Os links são criados por `install.sh` e `dotupdate` a partir de `os/<plataforma>/symlinks.conf`. Em workspaces fora da sua home, o OpenCode não lê `~/AGENTS.md`: nesse caso valem apenas as instruções globais da máquina e as do projeto. O arquivo `~/.config/opencode/opencode.jsonc` não é modificado.
+
 ---
 
 ## 🧪 Testando com Docker
@@ -270,6 +282,10 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 
 ```text
 .dotfiles/
+├── AGENTS.md                    → Regras específicas deste repositório para agentes de IA.
+├── global/
+│   ├── AGENTS.md                → Preferências pessoais (linkadas em `~/AGENTS.md`).
+│   └── .agents/skills/          → Skills globais (linkadas em `~/.agents/skills/`).
 ├── git/
 │   └── .gitconfig               → Configurações do Git (ex: nome de usuário, e-mail, aliases).
 ├── os/

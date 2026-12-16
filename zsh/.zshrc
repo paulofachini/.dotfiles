@@ -12,10 +12,11 @@
 # Ordem crítica de carregamento:
 # 1. Setup (instant prompt + opções)
 # 2. PATH e variáveis de ambiente
-# 3. Tema (Powerlevel10k)
-# 4. Plugins
-# 5. Linguagens
+# 3. Linguagens e gerenciadores
+# 4. Tema (Powerlevel10k)
+# 5. Plugins externos
 # 6. Aliases e funções
+# 7. Configurações locais (.zshrc.local, se existir)
 #
 # Dependências: Oh My Zsh, Powerlevel10k, plugins instalados
 #
