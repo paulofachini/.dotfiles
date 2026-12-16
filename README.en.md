@@ -21,7 +21,7 @@ The goal is to have a productive, beautiful, and easily replicable environment w
 - **Essential Plugins**: `zsh-autosuggestions` and `zsh-syntax-highlighting` installed automatically.
 - **Modular Structure**: Separate configurations for `aliases`, `functions`, `path`, and `languages`.
 - **Easy Updates**: `dotfiles_update` command to sync your settings with the repository.
-- **Local Configurations**: Support for a `.zshrc.local` file for your private, unversioned settings.
+- **Local Configurations**: Support for `.zshrc.local` (private settings for interactive shells) and `.zshenv.local` (environment variables available in every zsh invocation), both unversioned.
 - **Main Commands**: Functions like `dotfiles_help`, `dotfiles_update`, `dotfiles_theme`, `dotfiles_ghtoken`, and `dotfiles_reload` to make maintenance and customization easier.
 - **GitHub CLI Integration**: Interactive `dotfiles_ghtoken` function to configure and validate GitHub tokens.
 - **Automated Testing via Docker**: Environment validation in a container to ensure everything works in a clean setup.
@@ -95,7 +95,7 @@ After installation, you can use handy commands to manage and customize your envi
 | `dotfiles_help`    | Shows a list of useful commands and help for the `.dotfiles`.                          |
 | `dotfiles_update`  | Updates the `.dotfiles` repository, applies the latest configs, and restores symlinks. |
 | `dotfiles_theme`   | Opens the interactive Powerlevel10k theme selector to customize your terminal's look.  |
-| `dotfiles_ghtoken` | Configures the GitHub CLI token interactively and securely in the `.zshrc.local` file. |
+| `dotfiles_ghtoken` | Configures the GitHub CLI token interactively and securely in the `.zshenv.local` file. |
 | `dotfiles_reload`  | Reloads Zsh, applying changes made to config files immediately.                        |
 
 These commands are available automatically after installation and make it easy to maintain and personalize your environment.
@@ -160,9 +160,9 @@ This command will:
 1. Guide you to generate a new token at [github.com/settings/personal-access-tokens](https://github.com/settings/personal-access-tokens)
 2. Ask you to paste your token (input is hidden for security)
 3. Validate the token with GitHub
-4. Save the token in the `~/.zshrc.local` file with restricted permissions (600)
+4. Save the token in the `~/.zshenv.local` file with restricted permissions (600)
 
-The token persists in `~/.zshrc.local`, which is unversioned, so it's safe and won't be lost when you update the `.dotfiles`.
+The token persists in `~/.zshenv.local`, which is unversioned, so it's safe and won't be lost when you update the `.dotfiles`. Since that file is loaded by `~/.zshenv`, the token is also available to `gh` in scripts and automations — `~/.zshrc.local` is only read in interactive shells.
 
 ---
 
@@ -174,8 +174,15 @@ The modular structure makes customization easy. You can edit the following files
 - **`zsh/functions.zsh`**: Create more complex shell functions.
 - **`zsh/path.zsh`**: Modify `$PATH` and other environment variables.
 - **`zsh/languages.zsh`**: Configure tools for your programming languages.
-- **`.zshrc.local`**: Create this file in your `$HOME` to add **private** settings that shouldn't go into the repository (like API keys).
+- **`.zshrc.local`**: **private** settings for interactive shells only (aliases, functions). For environment variables and tokens available in every invocation, use `~/.zshenv.local`.
 - **`os/linux/symlinks.conf`**: Manifest file that defines which repository files should be linked to your `$HOME` on Linux/WSL.
+
+### 🌐 Environment variables in every invocation (`.zshenv`)
+
+zsh reads `~/.zshenv` on **every** invocation — login, non-login, interactive and non-interactive — while `~/.zshrc.local` is only read in interactive shells. Therefore:
+
+- **`zsh/.zshenv`**: generic, lightweight environment variables, linked to `~/.zshenv`;
+- **`~/.zshenv.local`**: machine-specific settings (certificates, tokens, internal paths). It is not versioned and is loaded by `~/.zshenv`. Use `zsh/.zshenv.local.example` as a template and set permissions to `600`.
 
 ### 🔗 Managing Symlinks with `os/<platform>/symlinks.conf`
 
@@ -307,6 +314,8 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 │   ├── test.sh                  → Automated tests to validate installation.
 │   └── utils.sh                 → Shared utility functions (detect_os, is_wsl, etc.).
 ├── zsh/
+│   ├── .zshenv                  → Environment variables for every zsh invocation.
+│   ├── .zshenv.local.example    → Template for local settings (not versioned).
 │   ├── .p10k-clean.zsh          → Powerlevel10k theme (clean look).
 │   ├── .p10k-darkest.zsh        → Powerlevel10k theme (dark look).
 │   ├── .p10k-rainbow.zsh        → Powerlevel10k theme (colorful look).

@@ -1,3 +1,4 @@
 # Configurações locais (não versionadas)
 .zshrc.local
+.zshenv.local
 .gitconfig.local

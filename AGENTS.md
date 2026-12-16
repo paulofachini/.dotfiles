@@ -14,7 +14,7 @@ Repositório de dotfiles para Linux/WSL, macOS e Windows (Git Bash). A instalaç
 ## Regras
 
 1. **Ordem de carga do `zsh/.zshrc` é crítica:** `setup.zsh` → `path.zsh` → `languages.zsh` → `theme.zsh` → `plugins.zsh` → `aliases.zsh` → `functions.zsh` → `.zshrc.local`. Alterar a ordem quebra o instant prompt do Powerlevel10k.
-2. **Cabeçalho padrão:** arquivos em `scripts/*.sh`, `zsh/*.zsh`, `zsh/.zshrc`, `os/*/symlinks.conf`, `git/.gitconfig*`, `.gitattributes` e `os/linux/.wslconfig_*` devem ter separador, título com ícone, autor, data, versão e licença MIT. Em arquivos existentes, preserve o resumo atual e complete apenas os campos faltantes. Não altere os cabeçalhos gerados em `zsh/.p10k-*.zsh`.
+2. **Cabeçalho padrão:** arquivos em `scripts/*.sh`, `zsh/*.zsh`, `zsh/.zshrc`, `zsh/.zshenv`, `os/*/symlinks.conf`, `git/.gitconfig*`, `.gitattributes` e `os/linux/.wslconfig_*` devem ter separador, título com ícone, autor, data, versão e licença MIT. Em arquivos existentes, preserve o resumo atual e complete apenas os campos faltantes. Não altere os cabeçalhos gerados em `zsh/.p10k-*.zsh`.
 3. **READMEs sincronizados:** mudanças em `README.md` (pt-BR) que alterem comportamento, pré-requisitos, comandos ou orientações por plataforma devem ser replicadas em `README.en.md` no mesmo commit. Não traduzir comandos, caminhos, flags, URLs ou chaves JSON.
 4. **Novos arquivos de configuração:** adicione a entrada correspondente em todos os `os/*/symlinks.conf` aplicáveis.
 5. **Idioma:** pt-BR em comentários e mensagens de commit; `README.en.md` permanece em inglês.
