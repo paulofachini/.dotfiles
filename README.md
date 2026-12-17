@@ -110,7 +110,9 @@ Para manter suas configurações atualizadas com as últimas mudanças do reposi
 dotfiles_update
 ```
 
-Este comando (um alias para a função `dotupdate()`) irá automaticamente baixar as novidades, recriar os symlinks e recarregar seu shell.
+Este comando (um alias para a função `dotupdate()`) irá automaticamente baixar as novidades, recriar os symlinks e aplicar as configurações.
+
+O arquivo `zsh/.p10k.zsh` é preservado durante a atualização, então temas personalizados (inclusive os criados com `p10k configure`) não são sobrescritos.
 
 ---
 

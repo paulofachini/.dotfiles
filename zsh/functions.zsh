@@ -8,8 +8,8 @@
 # - Funções interativas com validação de entrada
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025
-# Versão: 1.3.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.4.0
 # Licença: MIT
 # =====================================================================================
 
@@ -90,10 +90,14 @@ dotupdate() {
 
     # Sincronizar branch local com a branch remota
     git reset --hard "origin/$target_branch" || { echo "❌ Falha ao sincronizar $target_branch com origin/$target_branch"; cd "$HOME"; return 1; }
-    git clean -fdx || { echo "❌ Falha ao limpar arquivos não rastreados"; cd "$HOME"; return 1; }
+    # -fd (sem -x): preserva arquivos ignorados gerados localmente, como zsh/.p10k.zsh
+    git clean -fd || { echo "❌ Falha ao limpar arquivos não rastreados"; cd "$HOME"; return 1; }
     cd "$HOME"
 
-    themeupdate
+    # Só recria o tema padrão se ainda não existir; preserva temas customizados
+    if [ ! -f "$DOTFILES_DIR/zsh/.p10k.zsh" ]; then
+        themeupdate
+    fi
 
     # Restaurar symlinks e configurações
     echo "🔄 Aplicando as configurações com script de restauração restore.sh..."
@@ -141,7 +145,13 @@ mkcd() {
 # Exemplo: gclean (remove todas as branches locais já mescladas)
 # =====================================================================================
 gclean() {
-    git branch --merged | grep -v "\*" | xargs -n 1 git branch -d
+    local current branch
+    current=$(git branch --show-current)
+    while read -r branch; do
+        [[ -z "$branch" || "$branch" == "$current" ]] && continue
+        [[ "$branch" == "main" || "$branch" == "master" ]] && continue
+        git branch -d "$branch"
+    done < <(git branch --format='%(refname:short)' --merged)
 }
 
 # =====================================================================================

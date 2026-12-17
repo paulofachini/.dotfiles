@@ -2,3 +2,6 @@
 .zshrc.local
 .zshenv.local
 .gitconfig.local
+
+# Tema Powerlevel10k gerado localmente (preservado nas atualizações)
+zsh/.p10k.zsh

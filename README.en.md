@@ -110,7 +110,9 @@ To keep your settings up to date with the latest changes from the repository, ju
 dotfiles_update
 ```
 
-This command (an alias for the `dotupdate()` function) will automatically pull updates, recreate symlinks, and reload your shell.
+This command (an alias for the `dotupdate()` function) will automatically pull updates, recreate symlinks, and apply the configuration.
+
+The `zsh/.p10k.zsh` file is preserved during updates, so custom themes (including those created with `p10k configure`) are not overwritten.
 
 ---
 

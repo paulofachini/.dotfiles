@@ -1,0 +1,66 @@
+# =====================================================================================
+# 🧪 ci.yml - Integração contínua dos .dotfiles
+#
+# Valida a sintaxe dos scripts Bash/Zsh e executa a instalação completa em um
+# container Linux isolado, usando o Dockerfile do repositório.
+#
+# Uso: executado automaticamente em push e pull request para as branches alvo.
+# Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
+# Data: Dezembro 2026 | Atualizado: Dezembro 2026
+# Versão: 1.0.0
+# Licença: MIT
+# =====================================================================================
+
+name: 🧪 CI
+
+on:
+  push:
+    branches: [main, "feature/**", "fix/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  sintaxe:
+    name: 🧾 Sintaxe (Bash/Zsh)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar zsh
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zsh
+
+      - name: Validar sintaxe Bash
+        run: |
+          for f in scripts/*.sh; do
+            echo "bash -n $f"
+            bash -n "$f"
+          done
+
+      - name: Validar sintaxe Zsh
+        run: |
+          for f in zsh/*.zsh zsh/.zshrc zsh/.zshenv zsh/.p10k-*.zsh; do
+            echo "zsh -n $f"
+            zsh -n "$f"
+          done
+
+  instalacao-linux:
+    name: 🐧 Instalação completa (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Construir imagem
+        run: docker build -t dotfiles-test .
+
+      - name: Instalar e testar
+        run: |
+          docker run --rm dotfiles-test /bin/bash -c \
+            "chmod +x .dotfiles/scripts/install.sh .dotfiles/scripts/test.sh && .dotfiles/scripts/install.sh && .dotfiles/scripts/test.sh"

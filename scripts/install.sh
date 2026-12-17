@@ -12,8 +12,8 @@
 #
 # Uso: ./install.sh ou bash -c "$(curl -fsSL URL)"
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025 | Atualizado: Agosto 2026
-# Versão: 3.2.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 3.3.0
 # Licença: MIT
 # Dependências: bash, zsh, curl, git, sudo
 # Plataformas: Linux/WSL (Fase 1) | Windows/Git Bash (Fase 2) | macOS (Fase 3)
@@ -67,11 +67,28 @@ case "$OS" in
     sudo apt-get install -y git zsh curl wget unzip tree screenfetch build-essential ca-certificates locales
     sudo update-ca-certificates
 
-    # Instalar GitHub CLI
+    # Instalar GitHub CLI (apt ou repositório oficial como fallback)
     if ! command_exists gh; then
       printf "🐙 Instalando GitHub CLI..."; br
-      sudo apt-get install -y gh
-      printf "✅ GitHub CLI instalado com sucesso."; br
+      if ! sudo apt-get install -y gh; then
+        printf "⚠️ Pacote gh indisponível nos repositórios padrão. Usando repositório oficial..."; br
+        _gh_keyring="$(mktemp)"
+        if curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o "$_gh_keyring" \
+          && sudo mkdir -p -m 755 /etc/apt/keyrings \
+          && sudo install -m 644 "$_gh_keyring" /etc/apt/keyrings/githubcli-archive-keyring.gpg; then
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+            | sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null || true
+          sudo apt-get update -y || true
+          sudo apt-get install -y gh || true
+        fi
+        rm -f "$_gh_keyring"
+      fi
+      if command_exists gh; then
+        printf "✅ GitHub CLI instalado com sucesso."; br
+      else
+        printf "⚠️ Não foi possível instalar o GitHub CLI automaticamente."; br
+        printf "   Instale manualmente: https://github.com/cli/cli#installation"; br
+      fi
     else
       printf "✅ GitHub CLI já está instalado."; br
     fi
@@ -84,6 +101,15 @@ case "$OS" in
     printf "🍎 Detectado macOS."; br
 
     # 1. Verificar/Instalar Homebrew
+    # Garante o brew no PATH da sessão atual quando já instalado mas fora do PATH.
+    if ! command -v brew &>/dev/null; then
+      if [[ -x /opt/homebrew/bin/brew ]]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+      elif [[ -x /usr/local/bin/brew ]]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+      fi
+    fi
+
     if command -v brew &>/dev/null; then
       printf "✅ Homebrew já instalado."; br
       printf "🔄 Atualizando Homebrew..."; br
@@ -92,6 +118,14 @@ case "$OS" in
       printf "🚀 Instalando Homebrew..."; br
       /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
       br
+      # O instalador não altera o PATH da sessão atual; carrega o shellenv agora.
+      if [[ -x /opt/homebrew/bin/brew ]]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+      elif [[ -x /usr/local/bin/brew ]]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+      else
+        error "Homebrew não encontrado após a instalação. Abra um novo terminal e execute novamente."
+      fi
     fi
 
     # 2. Instalar pacotes necessários (se não existirem)
@@ -326,7 +360,8 @@ else
       fi
 
       git reset --hard "origin/$TARGET_REF" >/dev/null 2>&1
-        git clean -fdx -q
+      # -fd (sem -x): preserva arquivos ignorados gerados localmente, como zsh/.p10k.zsh
+      git clean -fd -q
         printf "✅ Repositório .dotfiles atualizado com sucesso."; br
     else
         printf "⚠️ Pulando atualização do repositório (ambiente container)."; br
@@ -336,8 +371,11 @@ fi
 # Definir permissões de execução para todos os scripts
 chmod +x "$DOTFILES_DIR/scripts/"*.sh
 
-# Seleciona o tema do Powerlevel10k
-"$DOTFILES_DIR/scripts/select-theme.sh"
+# Seleciona o tema do Powerlevel10k apenas se ainda não houver tema aplicado.
+# Preserva temas customizados (inclusive os criados com `p10k configure`).
+if [ ! -f "$DOTFILES_DIR/zsh/.p10k.zsh" ]; then
+  "$DOTFILES_DIR/scripts/select-theme.sh"
+fi
 
 # Executar o script de restauração para criar os symlinks
 "$DOTFILES_DIR/scripts/restore.sh"
