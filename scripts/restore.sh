@@ -31,13 +31,18 @@ create_symlink() {
 
     # Se o alvo existe, não é um symlink e é um arquivo regular, faça backup
     if [ -f "$target_file" ] && [ ! -L "$target_file" ]; then
-        printf "🔹 Encontrado arquivo existente em $target_file. Fazendo backup..."; br
-        mkdir -p "$BACKUP_DIR"
-        mv "$target_file" "$BACKUP_DIR/"
-        printf "✅ Backup criado em $BACKUP_DIR"; br
+        if cmp -s "$target_file" "$source_file"; then
+            printf "♻️ Arquivo idêntico em $target_file. Substituindo sem backup..."; br
+        else
+            printf "🔹 Encontrado arquivo existente em $target_file. Fazendo backup..."; br
+            mkdir -p "$BACKUP_DIR"
+            mv "$target_file" "$BACKUP_DIR/"
+            printf "✅ Backup criado em $BACKUP_DIR"; br
+        fi
     fi
 
     # Cria ou substitui o symlink
+    mkdir -p "$(dirname "$target_file")"
     ln -sf "$source_file" "$target_file"
     printf "🔗 Symlink criado: $target_file -> $source_file"; br
 }

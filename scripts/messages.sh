@@ -31,10 +31,13 @@ fi
 show_windows_terminal_guidance() {
   printf "⚠️ Passo adicional importante"; br
   printf "Para usar o ZSH e temas como padrão no Windows Terminal:"; br
-  printf "Crie um novo perfil com os dados abaixo:"; br
-  printf '%s\n' "  • Nome: ZSH com Git Bash"
-  printf '%s\n' "  • Diretório inicial: %USERPROFILE%"
-  printf '%s\n' "  • Ícone: C:\Program Files\Git\mingw64\share\git\git-for-windows.ico"
-  printf '%s\n' "  • Executar como Administrador: Ativado"
-  printf '%s\n' "  • Linha de comando: C:\Program Files\Git\usr\bin\zsh.exe -l"
+  printf "📋 Crie um novo perfil com os dados abaixo:"; br
+  br
+  printf "  • Nome: ZSH com Git Bash\n"
+  printf "  • Diretório inicial: %USERPROFILE%\n"
+  printf "  • Ícone: C:\\Program Files\\Git\\mingw64\\share\\git\\git-for-windows.ico\n"
+  printf "  • Executar como Administrador: Ativado\n"
+  printf "  • Linha de comando: C:\\Program Files\\Git\\usr\\bin\\zsh.exe -l\n"
+  br
+  printf "💡 Dica: Após criar o perfil, defina-o como padrão no Windows Terminal.\n"
 }

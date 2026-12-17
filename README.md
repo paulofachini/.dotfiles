@@ -21,7 +21,7 @@ O objetivo é ter um ambiente produtivo, bonito e facilmente replicável com um 
 - **Plugins Essenciais**: `zsh-autosuggestions` e `zsh-syntax-highlighting` instalados automaticamente.
 - **Estrutura Modular**: Configurações separadas para `aliases`, `funções`, `path` e `linguagens`.
 - **Atualizações Fáceis**: Comando `dotfiles_update` para sincronizar suas configurações com o repositório.
-- **Configurações Locais**: Suporte para um arquivo `.zshrc.local` para suas configurações privadas e não versionadas.
+- **Configurações Locais**: Suporte para `.zshrc.local` (configurações privadas de shells interativos) e `.zshenv.local` (variáveis de ambiente disponíveis em toda invocação do zsh), ambos não versionados.
 - **Comandos Principais**: Funções como `dotfiles_help`, `dotfiles_update`, `dotfiles_theme`, `dotfiles_ghtoken` e `dotfiles_reload` para facilitar manutenção e personalização.
 - **Integração GitHub CLI**: Função interativa `dotfiles_ghtoken` para configurar e validar tokens do GitHub.
 - **Testes Automatizados via Docker**: Validação do ambiente em container para garantir funcionamento em ambiente limpo.
@@ -95,7 +95,7 @@ Após a instalação, você pode utilizar comandos práticos para gerenciar e pe
 | `dotfiles_help`    | Exibe uma lista de comandos úteis e ajuda dos `.dotfiles`.                                   |
 | `dotfiles_update`  | Atualiza o repositório dos `.dotfiles`, aplica as últimas configurações e restaura symlinks. |
 | `dotfiles_theme`   | Abre o seletor interativo de tema Powerlevel10k para personalizar o visual do terminal.      |
-| `dotfiles_ghtoken` | Configura o token do GitHub CLI de forma interativa e segura no arquivo `.zshrc.local`.      |
+| `dotfiles_ghtoken` | Configura o token do GitHub CLI de forma interativa e segura no arquivo `.zshenv.local`.     |
 | `dotfiles_reload`  | Recarrega o Zsh aplicando imediatamente as alterações feitas nos arquivos de configuração.   |
 
 Esses comandos estão disponíveis automaticamente após a instalação e facilitam a manutenção e personalização do seu ambiente.
@@ -160,9 +160,9 @@ Este comando irá:
 1. Orientar você a gerar um novo token em [github.com/settings/personal-access-tokens](https://github.com/settings/personal-access-tokens)
 2. Pedir para você colar o token (entrada oculta por segurança)
 3. Validar o token com o GitHub
-4. Salvar o token no arquivo `~/.zshrc.local` com permissões restritas (600)
+4. Salvar o token no arquivo `~/.zshenv.local` com permissões restritas (600)
 
-O token persiste em `~/.zshrc.local`, que não é versionado, portanto é seguro e não será perdido ao atualizar os `.dotfiles`.
+O token persiste em `~/.zshenv.local`, que não é versionado, portanto é seguro e não será perdido ao atualizar os `.dotfiles`. Como esse arquivo é carregado pelo `~/.zshenv`, o token fica disponível até para comandos `gh` em scripts e automações — o `~/.zshrc.local` só é lido em shells interativos.
 
 ---
 
@@ -174,8 +174,15 @@ A estrutura modular facilita a personalização. Você pode editar os seguintes 
 - **`zsh/functions.zsh`**: Crie funções de shell mais complexas.
 - **`zsh/path.zsh`**: Modifique o `$PATH` e outras variáveis de ambiente.
 - **`zsh/languages.zsh`**: Configure as ferramentas para suas linguagens de programação.
-- **`.zshrc.local`**: Crie este arquivo no seu `$HOME` para adicionar configurações **privadas** que não devem ir para o repositório (como chaves de API).
+- **`.zshrc.local`**: configurações **privadas** apenas para shells interativos (aliases, funções). Para variáveis de ambiente e tokens disponíveis em toda invocação, use `~/.zshenv.local`.
 - **`os/linux/symlinks.conf`**: Arquivo de manifesto que define quais arquivos do repositório devem ser linkados para o seu `$HOME` no Linux/WSL.
+
+### 🌐 Variáveis de ambiente em todas as invocações (`.zshenv`)
+
+O zsh lê `~/.zshenv` em **toda** invocação — login, não-login, interativa e não-interativa —, enquanto `~/.zshrc.local` só é lido em shells interativos. Por isso:
+
+- **`zsh/.zshenv`**: variáveis de ambiente genéricas e leves, linkadas em `~/.zshenv`;
+- **`~/.zshenv.local`**: configurações específicas da máquina (certificados, tokens, paths internos). Não é versionado e é carregado por `~/.zshenv`. Use `zsh/.zshenv.local.example` como modelo e configure a permissão `600`.
 
 ### 🔗 Gerenciando Links Simbólicos com `os/<plataforma>/symlinks.conf`
 
@@ -218,6 +225,18 @@ Você pode adicionar outros arquivos seguindo esse padrão. Comentários (linhas
 ```shell
 dotfiles_reload
 ```
+
+### 🤖 Instruções para agentes de IA (OpenCode)
+
+As instruções são carregadas em camadas e **combinadas** pelo OpenCode:
+
+- `~/.config/opencode/AGENTS.md`: instruções globais da máquina (normalmente da empresa). **Não são alteradas por este projeto.**
+- `~/AGENTS.md`: suas preferências pessoais, vindas de `global/AGENTS.md`.
+- `AGENTS.md`: regras específicas deste repositório.
+
+A skill `diretrizes-codificacao` fica em `~/.agents/skills/diretrizes-codificacao/` e é descoberta automaticamente pelo OpenCode.
+
+Os links são criados por `install.sh` e `dotupdate` a partir de `os/<plataforma>/symlinks.conf`. Em workspaces fora da sua home, o OpenCode não lê `~/AGENTS.md`: nesse caso valem apenas as instruções globais da máquina e as do projeto. O arquivo `~/.config/opencode/opencode.jsonc` não é modificado.
 
 ---
 
@@ -270,6 +289,10 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 
 ```text
 .dotfiles/
+├── AGENTS.md                    → Regras específicas deste repositório para agentes de IA.
+├── global/
+│   ├── AGENTS.md                → Preferências pessoais (linkadas em `~/AGENTS.md`).
+│   └── .agents/skills/          → Skills globais (linkadas em `~/.agents/skills/`).
 ├── git/
 │   └── .gitconfig               → Configurações do Git (ex: nome de usuário, e-mail, aliases).
 ├── os/
@@ -291,6 +314,8 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 │   ├── test.sh                  → Testes automatizados para validar a instalação.
 │   └── utils.sh                 → Funções utilitárias compartilhadas (detect_os, is_wsl, etc.).
 ├── zsh/
+│   ├── .zshenv                  → Variáveis de ambiente para toda invocação do zsh.
+│   ├── .zshenv.local.example    → Modelo para configurações locais (não versionadas).
 │   ├── .p10k-clean.zsh          → Tema Powerlevel10k (visual limpo).
 │   ├── .p10k-darkest.zsh        → Tema Powerlevel10k (visual escuro).
 │   ├── .p10k-rainbow.zsh        → Tema Powerlevel10k (visual colorido).

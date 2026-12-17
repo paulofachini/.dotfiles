@@ -1,0 +1,29 @@
+# =====================================================================================
+# 🔐 .zshenv.local.example - Exemplo de variáveis de ambiente locais do Zsh
+#
+# Copie este arquivo para ~/.zshenv.local e adapte conforme necessário.
+# Ele é carregado por ~/.zshenv em TODA invocação do zsh (interativa ou não) e
+# NÃO é versionado. Use-o para configurações específicas da máquina que precisam
+# existir até em scripts e automações.
+#
+# Mantenha leve: apenas `export`, sem nvm, eval ou comandos custosos.
+# Recomenda-se chmod 600.
+#
+# Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
+# Data: Dezembro 2026
+# Versão: 1.0.0
+# Licença: MIT
+# =====================================================================================
+
+# Exemplo: bundle de certificados da empresa
+# export SSL_CERT_FILE="<CAMINHO_DO_CERTIFICADO>"
+# export REQUESTS_CA_BUNDLE="<CAMINHO_DO_CERTIFICADO>"
+# export CURL_CA_BUNDLE="<CAMINHO_DO_CERTIFICADO>"
+# export NODE_EXTRA_CA_CERTS="<CAMINHO_DO_CERTIFICADO>"
+# export GIT_SSL_CAINFO="<CAMINHO_DO_CERTIFICADO>"
+
+# Exemplo: token do GitHub CLI (disponível até para gh em scripts)
+# export GH_TOKEN="<TOKEN>"
+
+# Exemplo: ferramenta interna
+# export MEU_TOKEN="<TOKEN>"
