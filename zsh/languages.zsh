@@ -9,8 +9,8 @@
 # Dependências: nvm, pyenv, go
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025 | Atualizado: Agosto 2026
-# Versão: 1.1.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.2.0
 # Licença: MIT
 # =====================================================================================
 
@@ -31,7 +31,7 @@ case "$(_detect_os)" in
     # 🍎 macOS - Python 3.10 (Homebrew)
     # ======================================================================
     if [ -d "/opt/homebrew/opt/python@3.10/libexec/bin" ]; then
-      export PATH="/opt/homebrew/opt/python@3.10/libexec/bin:$PATH"
+      path=("/opt/homebrew/opt/python@3.10/libexec/bin" $path)
     fi
 
     ;;
@@ -51,19 +51,30 @@ case "$(_detect_os)" in
     # ======================================================================
     # 🐍 Pyenv
     # ======================================================================
-    export PYENV_ROOT="$HOME/.pyenv"
+    export PYENV_ROOT="${PYENV_ROOT:-$HOME/.pyenv}"
+    if [ -d "$PYENV_ROOT/bin" ]; then
+      path=("$PYENV_ROOT/bin" $path)
+    fi
     if command -v pyenv >/dev/null; then
-      export PATH="$PYENV_ROOT/bin:$PATH"
       eval "$(pyenv init -)"
-      eval "$(pyenv virtualenv-init -)"
+      if command -v pyenv-virtualenv-init >/dev/null; then
+        eval "$(pyenv virtualenv-init -)"
+      fi
     fi
 
     # ======================================================================
     # 🐹 Go Lang
     # ======================================================================
-    export GOROOT=/usr/local/go
-    export GOPATH=$HOME/go
-    export PATH=$GOPATH/bin:$GOROOT/bin:$PATH
+    if [ -z "$GOROOT" ] && [ -d /usr/local/go ]; then
+      export GOROOT=/usr/local/go
+    fi
+    if [ -n "$GOROOT" ] && [ -d "$GOROOT/bin" ]; then
+      path=("$GOROOT/bin" $path)
+    fi
+    export GOPATH="${GOPATH:-$HOME/go}"
+    if [ -d "$GOPATH/bin" ]; then
+      path=("$GOPATH/bin" $path)
+    fi
 
     ;;
 esac

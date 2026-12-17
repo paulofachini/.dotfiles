@@ -10,13 +10,14 @@
 # O tema selecionado é copiado para zsh/.p10k.zsh, sobrescrevendo o anterior.
 # Uso: ./select-theme.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025
-# Versão: 1.0.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.1.0
 # Licença: MIT
 # Dependências: bash
 # =====================================================================================
 
-DOTFILES_DIR="$HOME/.dotfiles"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 ZSH_DIR="$DOTFILES_DIR/zsh"
 
 BOLD='\033[1m'
@@ -62,7 +63,7 @@ show_theme_selection() {
   printf "  [2] - ${BOLD}${DARKEST}${RESET}: visual escuro"; br
   printf "  [3] - ${BOLD}${RAINBOW}${RESET}: visual colorido"; br
   printf "Digite o número do tema desejado [1-3] ou pressione [Enter] para selecionar o tema padrão:${RESET} "
-  read -r THEME_CHOICE
+  read -r THEME_CHOICE || THEME_CHOICE=""
   set_theme "$THEME_CHOICE"
   br
 }
@@ -76,9 +77,12 @@ br() {
 }
 
 # Se recebeu argumento, aplica diretamente (modo não-interativo: CI, test.sh)
-# Caso contrário, exibe o menu interativo (uso manual)
+# Sem TTY (ex.: curl pipe / automação), aplica o tema padrão ou DOTFILES_THEME.
+# Caso contrário, exibe o menu interativo (uso manual).
 if [[ -n "$1" ]]; then
   set_theme "$1"
+elif [[ ! -t 0 ]]; then
+  set_theme "${DOTFILES_THEME:-1}"
 else
   show_theme_selection
 fi

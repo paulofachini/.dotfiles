@@ -21,11 +21,13 @@
 # Dependências: Oh My Zsh, Powerlevel10k, plugins instalados
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025
-# Versão: 1.2.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.3.0
 # Licença: MIT
 # =====================================================================================
-DOTFILES_ZSH_DIR="$HOME/.dotfiles/zsh"
+# Resolve o caminho real do repositório a partir deste arquivo (segue symlinks)
+DOTFILES_ZSH_DIR="${${(%):-%x}:A:h}"
+DOTFILES_DIR="${DOTFILES_ZSH_DIR:h}"
 
 # =============================================================================
 # 1️⃣ Setup básico (instant prompt + opções de shell, histórico, autocomplete)

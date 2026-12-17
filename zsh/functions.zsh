@@ -9,11 +9,11 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.4.0
+# Versão: 1.5.0
 # Licença: MIT
 # =====================================================================================
 
-DOTFILES_DIR="$HOME/.dotfiles"
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 
 # =====================================================================================
 # 🧰 .dotfiles aliases para as funções
@@ -33,19 +33,20 @@ alias dotfiles_ghtoken="ghtoken"
 # Dependências: N/A
 # =====================================================================================
 dothelp() {
-    VERDE='\033[38;2;0;255;0m'
-    AMARELO='\033[38;2;255;255;0m'
-    BOLD='\033[1m'
-    RESET='\033[0m'
-    
+    local VERDE=$'\033[38;2;0;255;0m'
+    local AMARELO=$'\033[38;2;255;255;0m'
+    local BOLD=$'\033[1m'
+    local RESET=$'\033[0m'
+
     printf "\n"
-    printf "${BOLD}ℹ️ Ajuda .dotfiles\n\n"
-    printf "${BOLD}Comandos disponíveis:${RESET}\n"
-    printf "  • ${VERDE}dotfiles_help${RESET}: Mostra esta ajuda\n"
-    printf "  • ${VERDE}dotfiles_update${RESET}: Atualiza os dotfiles\n"
-    printf "  • ${VERDE}dotfiles_theme${RESET}: Altera o tema do Powerlevel10k\n"
-    printf "  • ${VERDE}dotfiles_ghtoken${RESET}: Configura GitHub CLI token\n"
-    printf "  • ${VERDE}dotfiles_reload${RESET}: Recarrega o Zsh (${AMARELO}source ~/.zshrc${RESET})\n\n"
+    printf "%sℹ️ Ajuda .dotfiles%s\n\n" "$BOLD" "$RESET"
+    printf "%sComandos disponíveis:%s\n" "$BOLD" "$RESET"
+    printf "  • %sdotfiles_help%s (dothelp): Mostra esta ajuda\n" "$VERDE" "$RESET"
+    printf "  • %sdotfiles_update%s (dotupdate) [branch]: Atualiza os dotfiles (padrão: main)\n" "$VERDE" "$RESET"
+    printf "  • %sdotfiles_theme%s (themeupdate): Altera o tema do Powerlevel10k\n" "$VERDE" "$RESET"
+    printf "  • %sdotfiles_ghtoken%s (ghtoken): Configura o token do GitHub CLI\n" "$VERDE" "$RESET"
+    printf "  • %sdotfiles_reload%s: Recarrega o Zsh (%ssource ~/.zshrc%s)\n" "$VERDE" "$RESET" "$AMARELO" "$RESET"
+    printf "  • %sgclean%s: Remove branches locais já mescladas (preserva main/master)\n\n" "$VERDE" "$RESET"
 }
 
 # =====================================================================================
@@ -126,7 +127,7 @@ themeupdate() {
     # Seleciona o tema do Powerlevel10k
     "$DOTFILES_DIR/scripts/select-theme.sh"
 
-    cd $HOME
+    cd "$HOME" || return 1
     echo "🎨 Tema do Powerlevel10k atualizado com sucesso!"
 }
 

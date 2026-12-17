@@ -10,15 +10,15 @@
 #
 # Uso: ./restore.sh (chamado automaticamente pelo install.sh e dotupdate)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025 | Atualizado: Agosto 2026
-# Versão: 2.0.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 2.1.0
 # Licença: MIT
 # Dependências: zsh, scripts/utils.sh
 # =====================================================================================
 
 BACKUP_DIR="$HOME/.backup_dotfiles_$(date +%Y%m%d_%H%M%S)"
-DOTFILES_DIR="$HOME/.dotfiles"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$SCRIPT_DIR/utils.sh"
 
 OS=$(detect_os)

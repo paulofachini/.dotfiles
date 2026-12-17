@@ -1,0 +1,21 @@
+# =====================================================================================
+# 🐳 .dockerignore - Arquivos excluídos do contexto de build da imagem Docker
+#
+# Mantém o contexto enxuto e impede que configurações locais (não versionadas)
+# sejam copiadas para o ambiente de teste isolado.
+#
+# Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
+# Data: Dezembro 2026 | Atualizado: Dezembro 2026
+# Versão: 1.0.1
+# Licença: MIT
+# =====================================================================================
+
+.git
+.github
+images
+
+# Configurações locais e tema gerado (não versionados)
+zsh/.p10k.zsh
+.zshrc.local
+.zshenv.local
+.gitconfig.local

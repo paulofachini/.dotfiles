@@ -56,13 +56,15 @@ O script de instalação fará o seguinte:
 - **Linux / WSL (Ubuntu)**:
   instala dependências com `apt`, configura `locale` `pt_BR.UTF-8`, instala GitHub CLI e define o `zsh` como shell padrão.
 - **Windows (Git Bash)**:
-  instala `zsh` automaticamente (global com Admin ou local sem Admin) e instala GitHub CLI.
+  instala `zsh` automaticamente (requer execução como Administrador) e instala GitHub CLI.
 - **macOS**:
   instala e configura Homebrew (se necessário), instala dependências essenciais (incluindo GitHub CLI), usa o `zsh` nativo do macOS e define como shell padrão.
 - **Todas as Plataformas**:
   instala Oh My Zsh, plugins, tema Powerlevel10k, clona/atualiza `~/.dotfiles` e cria os symlinks de configuração.
 
 Ao final, **reinicie seu terminal** para que todas as mudanças tenham efeito.
+
+Em execuções não interativas (sem TTY), o tema padrão Clean é aplicado automaticamente; use `DOTFILES_THEME=1|2|3` para escolher outro tema.
 
 ### 🪟 Configurando o perfil ZSH com Git Bash no Windows Terminal
 
@@ -304,8 +306,8 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 │   │   └── symlinks.conf        → Symlinks do Linux/WSL.
 │   ├── windows/                 → Configurações específicas do Windows (Git Bash).
 │   │   └── symlinks.conf        → Symlinks do Windows.
-│   └── macos/                   → Configurações específicas do macOS (Fase 3).
-│       └── symlinks.conf        → Symlinks do macOS (Fase 3).
+│   └── macos/                   → Configurações específicas do macOS.
+│       └── symlinks.conf        → Symlinks do macOS.
 ├── scripts/
 │   ├── banner.sh                → Exibe uma mensagem de boas-vindas personalizada.
 │   ├── install.sh               → Script principal de instalação (detecta o OS automaticamente).
@@ -329,6 +331,7 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 │   ├── plugins.zsh              → Oh My Zsh + plugins externos.
 │   ├── setup.zsh                → Configurações do Powerlevel10k, histórico e autocompletion.
 │   └── theme.zsh                → Define e carrega o tema Powerlevel10k.
+├── .dockerignore                → Arquivos excluídos do contexto de build Docker.
 ├── Dockerfile                   → Dockerfile para testes automatizados em ambiente isolado.
 ├── LICENSE                      → Licença do projeto.
 ├── README.en.md                 → Este arquivo em Inglês.

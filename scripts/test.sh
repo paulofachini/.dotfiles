@@ -10,22 +10,40 @@
 #
 # Uso: ./test.sh (executado automaticamente pelo Docker)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025 | Atualizado: Maio 2026
-# Versão: 2.0.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 2.1.0
 # Licença: MIT
 # Dependências: zsh, git, scripts/utils.sh
 # =====================================================================================
 
 # Carrega funções utilitárias compartilhadas
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$SCRIPT_DIR/utils.sh"
 
 set -e
 
-DOTFILES_DIR="$HOME/.dotfiles"
 OS=$(detect_os)
 CONFIG_FILE="$DOTFILES_DIR/os/${OS}/symlinks.conf"
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
+P10K_FILE="$DOTFILES_DIR/zsh/.p10k.zsh"
+
+# Preserva o tema atual: os testes de tema alteram o arquivo temporariamente.
+_P10K_BACKUP="$(mktemp)"
+_HAD_P10K=0
+if [ -f "$P10K_FILE" ]; then
+    cp "$P10K_FILE" "$_P10K_BACKUP"
+    _HAD_P10K=1
+fi
+cleanup() {
+    if [ "$_HAD_P10K" = "1" ]; then
+        cp "$_P10K_BACKUP" "$P10K_FILE"
+    else
+        rm -f "$P10K_FILE"
+    fi
+    rm -f "$_P10K_BACKUP"
+}
+trap cleanup EXIT
 
 printf "🧪 Iniciando testes dos .dotfiles..."; br
 
@@ -33,6 +51,8 @@ printf "🧪 Iniciando testes dos .dotfiles..."; br
 check_symlinks() {
     printf "🔗 Verificando symlinks..."; br
     while read -r source_path target_path; do
+        source_path="${source_path%$'\r'}"
+        target_path="${target_path%$'\r'}"
         [[ -z "$source_path" || "$source_path" == \#* ]] && continue
         target_full="$HOME/$target_path"
         source_full="$DOTFILES_DIR/$source_path"
@@ -40,8 +60,9 @@ check_symlinks() {
             printf "❌ Symlink não encontrado: $target_full"; br
             exit 1
         fi
-        if [ "$(readlink -f "$target_full")" != "$source_full" ]; then
-            printf "❌ Symlink incorreto: $target_full -> $(readlink -f "$target_full") (esperado: $source_full)"; br
+        # -ef compara inode/dispositivo (portátil em Linux e macOS)
+        if [ ! "$target_full" -ef "$source_full" ]; then
+            printf "❌ Symlink incorreto: $target_full -> $(readlink "$target_full") (esperado: $source_full)"; br
             exit 1
         fi
         printf "✅ Symlink OK: $target_full"; br
@@ -94,14 +115,17 @@ check_p10k_file() {
     fi
 }
 
-# Teste de fallback automático
+# Teste de fallback automático (sem executar install.sh para evitar efeitos colaterais)
 test_p10k_fallback() {
     printf "🧪 Testando fallback automático do Powerlevel10k..."; br
-    local p10k_file="$DOTFILES_DIR/zsh/.p10k.zsh"
-    rm -f "$p10k_file"
-    "$DOTFILES_DIR/scripts/install.sh" < /dev/null
-    if [ ! -f "$p10k_file" ]; then
+    rm -f "$P10K_FILE"
+    "$DOTFILES_DIR/scripts/select-theme.sh" < /dev/null
+    if [ ! -f "$P10K_FILE" ]; then
         printf "❌ Fallback do Powerlevel10k falhou: .p10k.zsh não criado!"; br
+        exit 1
+    fi
+    if ! cmp -s "$DOTFILES_DIR/zsh/.p10k-clean.zsh" "$P10K_FILE"; then
+        printf "❌ Fallback do Powerlevel10k não aplicou o tema padrão!"; br
         exit 1
     fi
     printf "✅ Fallback automático OK"; br
@@ -112,7 +136,7 @@ test_theme_selection() {
     printf "🧪 Testando seleção de tema..."; br
     for choice in 1 2 3; do
         "$DOTFILES_DIR/scripts/select-theme.sh" "$choice"
-        local p10k_file="$DOTFILES_DIR/zsh/.p10k.zsh"
+        local p10k_file="$P10K_FILE"
         local theme_file="$DOTFILES_DIR/zsh/.p10k-clean.zsh"
         [ "$choice" = "2" ] && theme_file="$DOTFILES_DIR/zsh/.p10k-darkest.zsh"
         [ "$choice" = "3" ] && theme_file="$DOTFILES_DIR/zsh/.p10k-rainbow.zsh"

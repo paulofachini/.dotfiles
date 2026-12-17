@@ -13,10 +13,10 @@
 # Uso: ./install.sh ou bash -c "$(curl -fsSL URL)"
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.3.0
+# Versão: 3.4.0
 # Licença: MIT
 # Dependências: bash, zsh, curl, git, sudo
-# Plataformas: Linux/WSL (Fase 1) | Windows/Git Bash (Fase 2) | macOS (Fase 3)
+# Plataformas: Linux/WSL | Windows/Git Bash | macOS
 # =====================================================================================
 
 set -e # Encerra o script se um comando falhar
@@ -57,6 +57,9 @@ fi
 
 # Ref padrão para operações de clone/update do repositório de dotfiles.
 DOTFILES_REF_EFFECTIVE="${DOTFILES_REF:-main}"
+
+# Diretório de instalação dos dotfiles (permite override para testes)
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 
 printf "📦 Verificando e instalando dependências..."; br
 
@@ -272,9 +275,17 @@ if [ ! -d "$HOME/.oh-my-zsh" ]; then
     printf "🎨 Instalando Oh My Zsh..."; br
   if [[ "$OS" == "windows" ]]; then
     # No Git Bash, mantém clone direto para evitar dependência do instalador oficial.
-    git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh" >/dev/null 2>&1
+    if ! git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh" >/dev/null 2>&1; then
+      error "Falha ao clonar o Oh My Zsh."
+    fi
   else
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+    _omz_installer="$(mktemp)"
+    if ! curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh -o "$_omz_installer" \
+      || ! sh "$_omz_installer" "" --unattended; then
+      rm -f "$_omz_installer"
+      error "Falha ao instalar o Oh My Zsh."
+    fi
+    rm -f "$_omz_installer"
   fi
     printf "✅ Oh My Zsh instalado com sucesso."; br
 else
@@ -308,7 +319,9 @@ THEMES_DIR="$ZSH_CUSTOM/themes"
 # zsh-autosuggestions
 if [ ! -d "$PLUGINS_DIR/zsh-autosuggestions" ]; then
     printf "🧩 Instalando o plugin zsh-autosuggestions..."; br
-  git clone https://github.com/zsh-users/zsh-autosuggestions "$PLUGINS_DIR/zsh-autosuggestions" >/dev/null 2>&1
+  if ! git clone https://github.com/zsh-users/zsh-autosuggestions "$PLUGINS_DIR/zsh-autosuggestions" >/dev/null 2>&1; then
+    error "Falha ao clonar o plugin zsh-autosuggestions."
+  fi
     printf "✅ zsh-autosuggestions instalado com sucesso."; br
 else
     printf "✅ zsh-autosuggestions já está instalado."; br
@@ -317,7 +330,9 @@ fi
 # zsh-syntax-highlighting
 if [ ! -d "$PLUGINS_DIR/zsh-syntax-highlighting" ]; then
     printf "🧩 Instalando o plugin zsh-syntax-highlighting..."; br
-  git clone https://github.com/zsh-users/zsh-syntax-highlighting "$PLUGINS_DIR/zsh-syntax-highlighting" >/dev/null 2>&1
+  if ! git clone https://github.com/zsh-users/zsh-syntax-highlighting "$PLUGINS_DIR/zsh-syntax-highlighting" >/dev/null 2>&1; then
+    error "Falha ao clonar o plugin zsh-syntax-highlighting."
+  fi
     printf "✅ zsh-syntax-highlighting instalado com sucesso."; br
 else
     printf "✅ zsh-syntax-highlighting já está instalado."; br
@@ -326,25 +341,30 @@ fi
 # Instalar tema Powerlevel10k
 if [ ! -d "$THEMES_DIR/powerlevel10k" ]; then
     printf "🎨 Instalando tema Powerlevel10k..."; br
-  git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$THEMES_DIR/powerlevel10k" >/dev/null 2>&1
+  if ! git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$THEMES_DIR/powerlevel10k" >/dev/null 2>&1; then
+    error "Falha ao clonar o tema Powerlevel10k."
+  fi
     printf "✅ Powerlevel10k instalado com sucesso."; br
 else
     printf "✅ Powerlevel10k já está instalado."; br
 fi
 
 # Clonar o repositório .dotfiles ou atualizar se já existir
-DOTFILES_DIR="$HOME/.dotfiles"
-
 if [ ! -d "$DOTFILES_DIR" ]; then
   printf "📂 Clonando o repositório .dotfiles..."; br
-  git clone --branch "$DOTFILES_REF_EFFECTIVE" --single-branch https://github.com/paulofachini/.dotfiles.git "$DOTFILES_DIR" >/dev/null 2>&1
+  # Sem --single-branch: o dotupdate precisa alternar entre quaisquer branches.
+  if ! git clone --branch "$DOTFILES_REF_EFFECTIVE" https://github.com/paulofachini/.dotfiles.git "$DOTFILES_DIR" >/dev/null 2>&1; then
+    error "Falha ao clonar o repositório .dotfiles (ref: $DOTFILES_REF_EFFECTIVE)."
+  fi
   printf "✅ Repositório .dotfiles clonado com sucesso."; br
 else
   printf "📂 Atualizando o repositório .dotfiles..."; br
-    cd "$DOTFILES_DIR"
+    cd "$DOTFILES_DIR" || error "Não foi possível acessar $DOTFILES_DIR."
     # Pular atualização se estiver em container (evita conflitos com arquivos copiados)
     if [ -z "$DOCKER_CONTAINER" ]; then
-        git fetch -q origin
+      if ! git fetch -q origin; then
+        error "Falha ao buscar alterações do repositório .dotfiles."
+      fi
 
       TARGET_REF="$DOTFILES_REF_EFFECTIVE"
       if ! git show-ref --verify --quiet "refs/remotes/origin/$TARGET_REF"; then
@@ -354,14 +374,22 @@ else
 
       # Garante que a branch local alvo exista e esteja ativa antes de sincronizar.
       if git show-ref --verify --quiet "refs/heads/$TARGET_REF"; then
-        git switch "$TARGET_REF" >/dev/null 2>&1
+        if ! git switch "$TARGET_REF" >/dev/null 2>&1; then
+          error "Falha ao trocar para a branch $TARGET_REF."
+        fi
       else
-        git switch -c "$TARGET_REF" --track "origin/$TARGET_REF" >/dev/null 2>&1
+        if ! git switch -c "$TARGET_REF" --track "origin/$TARGET_REF" >/dev/null 2>&1; then
+          error "Falha ao criar a branch local $TARGET_REF."
+        fi
       fi
 
-      git reset --hard "origin/$TARGET_REF" >/dev/null 2>&1
+      if ! git reset --hard "origin/$TARGET_REF" >/dev/null 2>&1; then
+        error "Falha ao sincronizar a branch $TARGET_REF."
+      fi
       # -fd (sem -x): preserva arquivos ignorados gerados localmente, como zsh/.p10k.zsh
-      git clean -fd -q
+      if ! git clean -fd -q; then
+        error "Falha ao limpar arquivos não rastreados do repositório .dotfiles."
+      fi
         printf "✅ Repositório .dotfiles atualizado com sucesso."; br
     else
         printf "⚠️ Pulando atualização do repositório (ambiente container)."; br

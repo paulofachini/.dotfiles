@@ -8,11 +8,13 @@
 # - Variáveis de ambiente
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025 | Atualizado: Agosto 2026
-# Versão: 1.1.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.2.0
 # Licença: MIT
 # =====================================================================================
-export PATH="$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH"
+# Garante entradas únicas no PATH (evita duplicação em shells aninhados).
+typeset -U path PATH
+path=("$HOME/bin" "$HOME/.local/bin" /usr/local/bin $path)
 export ZSH="$HOME/.oh-my-zsh"
 export ZSH_CUSTOM_PLUGINS="$ZSH/custom/plugins"
 export EDITOR="code -w"

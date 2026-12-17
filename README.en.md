@@ -56,13 +56,15 @@ The installation script will:
 - **Linux / WSL (Ubuntu)**:
   installs dependencies using `apt`, configures `pt_BR.UTF-8` locale, installs GitHub CLI, and sets `zsh` as default shell.
 - **Windows (Git Bash)**:
-  installs `zsh` automatically (global with Admin or local without Admin) and installs GitHub CLI.
+  installs `zsh` automatically (requires running as Administrator) and installs GitHub CLI.
 - **macOS**:
   installs and configures Homebrew (if needed), installs essential dependencies (including GitHub CLI), uses native macOS `zsh`, and sets as default shell.
 - **All Platforms**:
   installs Oh My Zsh, plugins, Powerlevel10k theme, clones/updates `~/.dotfiles`, and creates configuration symlinks.
 
 At the end, **restart your terminal** so all changes take effect.
+
+In non-interactive runs (no TTY), the default Clean theme is applied automatically; use `DOTFILES_THEME=1|2|3` to choose another theme.
 
 ### 🪟 Setting Up the ZSH with Git Bash Profile in Windows Terminal
 
@@ -304,8 +306,8 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 │   │   └── symlinks.conf        → Symlinks for Linux/WSL.
 │   ├── windows/                 → Windows-specific configurations (Git Bash).
 │   │   └── symlinks.conf        → Symlinks for Windows.
-│   └── macos/                   → macOS-specific configurations (Phase 3).
-│       └── symlinks.conf        → Symlinks for macOS (Phase 3).
+│   └── macos/                   → macOS-specific configurations.
+│       └── symlinks.conf        → Symlinks for macOS.
 ├── scripts/
 │   ├── banner.sh                → Shows a custom welcome message.
 │   ├── install.sh               → Main installation script (auto-detects OS).
@@ -329,6 +331,7 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 │   ├── plugins.zsh              → Oh My Zsh + external plugins.
 │   ├── setup.zsh                → Powerlevel10k, history, and autocompletion settings.
 │   └── theme.zsh                → Defines and loads the Powerlevel10k theme.
+├── .dockerignore                → Files excluded from the Docker build context.
 ├── Dockerfile                   → Dockerfile for automated tests in isolated environment.
 ├── LICENSE                      → Project license.
 ├── README.en.md                 → This file in English.
