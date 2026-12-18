@@ -9,8 +9,8 @@
 # - Utilitários de rede, texto e sistema
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025
-# Versão: 1.2.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.3.0
 # Licença: MIT
 # =====================================================================================
 
@@ -23,7 +23,6 @@ alias c="clear"
 alias ..="cd .."
 alias ...="cd ../.."
 alias ....="cd ../../.."
-alias ~="cd ~"
 alias -- -="cd -"
 alias projects="cd ~/projects"
 
@@ -33,8 +32,8 @@ alias projects="cd ~/projects"
 alias g="git"
 alias gs="git status"
 alias gl="git log --oneline --graph --decorate"
-alias pull="git pull origin main"
-alias push="git push origin main"
+alias pull="git pull"
+alias push="git push"
 
 # =====================================================================================
 # 🐙 GitHub CLI Helpers

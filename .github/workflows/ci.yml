@@ -1,0 +1,106 @@
+# =====================================================================================
+# 🧪 ci.yml - Integração contínua dos .dotfiles
+#
+# Valida a sintaxe dos scripts Bash/Zsh, roda shellcheck e executa a instalação
+# completa em matriz Linux/macOS.
+#
+# Uso: executado automaticamente em push para main e em pull request para main.
+# Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
+# Data: Dezembro 2026 | Atualizado: Dezembro 2026
+# Versão: 2.2.0
+# Licença: MIT
+# =====================================================================================
+
+name: 🧪 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: 🔍 Lint (shellcheck)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rodar shellcheck
+        run: |
+          docker pull koalaman/shellcheck:stable
+          docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck:stable scripts/*.sh
+
+  sintaxe:
+    name: 🧾 Sintaxe (Bash/Zsh)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar zsh
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zsh
+
+      - name: Validar sintaxe Bash
+        run: |
+          for f in scripts/*.sh; do
+            echo "bash -n $f"
+            bash -n "$f"
+          done
+
+      - name: Validar sintaxe Zsh
+        run: |
+          for f in zsh/*.zsh zsh/.zshrc zsh/.zshenv zsh/.p10k-*.zsh; do
+            echo "zsh -n $f"
+            zsh -n "$f"
+          done
+
+  instalacao:
+    name: 📦 Instalação completa (${{ matrix.os }})
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        include:
+          - os: Linux (Ubuntu)
+            runs-on: ubuntu-latest
+            script: .dotfiles/scripts/install.sh
+          - os: macOS
+            runs-on: macos-latest
+            script: .dotfiles/scripts/install.sh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar e testar (Linux - via Docker)
+        if: runner.os == 'Linux'
+        run: |
+          docker build -t dotfiles-test .
+          docker run --rm dotfiles-test /bin/bash -c \
+            "chmod +x .dotfiles/scripts/install.sh .dotfiles/scripts/test.sh && .dotfiles/scripts/install.sh && .dotfiles/scripts/test.sh"
+
+      - name: Instalar e testar (macOS - nativo)
+        if: runner.os == 'macOS'
+        run: |
+          chmod +x scripts/install.sh scripts/test.sh
+          ./scripts/install.sh
+          # Garantir que symlinks.conf existe no local onde test.sh procura
+          mkdir -p "$HOME/.dotfiles/os/common"
+          cp -f os/common/symlinks.conf "$HOME/.dotfiles/os/common/symlinks.conf"
+          ./scripts/test.sh
+
+      - name: Verificar instalação (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          zsh --version
+          ls -la ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
+          ls -la ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
+          ls -la ~/.oh-my-zsh/custom/themes/powerlevel10k
+          brew list --formula | grep -E "python@3.12|nvm|git-lfs"
+        shell: bash

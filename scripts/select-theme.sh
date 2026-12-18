@@ -10,19 +10,20 @@
 # O tema selecionado é copiado para zsh/.p10k.zsh, sobrescrevendo o anterior.
 # Uso: ./select-theme.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025
-# Versão: 1.0.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.1.1
 # Licença: MIT
 # Dependências: bash
 # =====================================================================================
 
-DOTFILES_DIR="$HOME/.dotfiles"
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 ZSH_DIR="$DOTFILES_DIR/zsh"
 
 BOLD='\033[1m'
 RESET='\033[0m'
-GREEN='\033[38;2;0;255;0m'
-YELLOW='\033[38;2;255;255;0m'
 BLUE='\033[38;2;29;85;166m'
 
 CLEAN="🧼 Clean (padrão)"
@@ -49,20 +50,23 @@ set_theme() {
       ;;
   esac
 
-  cp "$ZSH_DIR/$theme_file" "$ZSH_DIR/.p10k.zsh"
+  if ! cp "$ZSH_DIR/$theme_file" "$ZSH_DIR/.p10k.zsh"; then
+    printf "❌ Não foi possível aplicar o tema: %s\n" "$ZSH_DIR/$theme_file" >&2
+    return 1
+  fi
   br
-  printf "${BOLD}${BLUE}🎨 Tema selecionado:${RESET} ${BOLD}$theme_name${RESET}\n"
+  printf "%s%s🎨 Tema selecionado:%s %s%s%s\n" "$BOLD" "$BLUE" "$RESET" "$BOLD" "$theme_name" "$RESET"
 }
 
 # Método que exibe a mensagem para o usuário escolher o tema
 show_theme_selection() {
   br
-  printf "${BOLD}Selecione um dos temas de sua preferência:${RESET}"; br
-  printf "  [1] - ${BOLD}${CLEAN}${RESET}: visual limpo e minimalista"; br
-  printf "  [2] - ${BOLD}${DARKEST}${RESET}: visual escuro"; br
-  printf "  [3] - ${BOLD}${RAINBOW}${RESET}: visual colorido"; br
-  printf "Digite o número do tema desejado [1-3] ou pressione [Enter] para selecionar o tema padrão:${RESET} "
-  read -r THEME_CHOICE
+  printf "%sSelecione um dos temas de sua preferência:%s\n" "$BOLD" "$RESET"
+  printf "  [1] - %s%s%s: visual limpo e minimalista\n" "$BOLD" "$CLEAN" "$RESET"
+  printf "  [2] - %s%s%s: visual escuro\n" "$BOLD" "$DARKEST" "$RESET"
+  printf "  [3] - %s%s%s: visual colorido\n" "$BOLD" "$RAINBOW" "$RESET"
+  printf "Digite o número do tema desejado [1-3] ou pressione [Enter] para selecionar o tema padrão:%s " "$RESET"
+  read -r THEME_CHOICE || THEME_CHOICE=""
   set_theme "$THEME_CHOICE"
   br
 }
@@ -76,9 +80,12 @@ br() {
 }
 
 # Se recebeu argumento, aplica diretamente (modo não-interativo: CI, test.sh)
-# Caso contrário, exibe o menu interativo (uso manual)
+# Sem TTY (ex.: curl pipe / automação), aplica o tema padrão ou DOTFILES_THEME.
+# Caso contrário, exibe o menu interativo (uso manual).
 if [[ -n "$1" ]]; then
   set_theme "$1"
+elif [[ ! -t 0 ]]; then
+  set_theme "${DOTFILES_THEME:-1}"
 else
   show_theme_selection
 fi

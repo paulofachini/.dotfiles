@@ -9,8 +9,8 @@
 # Dependências: nvm, pyenv, go
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025 | Atualizado: Agosto 2026
-# Versão: 1.1.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.3.0
 # Licença: MIT
 # =====================================================================================
 
@@ -28,14 +28,25 @@ case "$(_detect_os)" in
   macos)
 
     # ======================================================================
-    # 🍎 macOS - Python 3.10 (Homebrew)
+    # 🍎 macOS - Python 3.12 (Homebrew)
     # ======================================================================
-    if [ -d "/opt/homebrew/opt/python@3.10/libexec/bin" ]; then
-      export PATH="/opt/homebrew/opt/python@3.10/libexec/bin:$PATH"
+    if [ -d "/opt/homebrew/opt/python@3.12/libexec/bin" ]; then
+      path=("/opt/homebrew/opt/python@3.12/libexec/bin" $path)
     fi
 
+    # ======================================================================
+    # 🟩 NVM via Homebrew (macOS)
+    # ======================================================================
+    export NVM_DIR="$HOME/.nvm"
+    [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"
+    [ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"
+
     ;;
-  linux)
+esac
+
+# Gerenciadores de linguagens (Linux e macOS)
+case "$(_detect_os)" in
+  linux|macos)
 
     # ======================================================================
     # 🟩 NVM (Node Version Manager)
@@ -51,19 +62,30 @@ case "$(_detect_os)" in
     # ======================================================================
     # 🐍 Pyenv
     # ======================================================================
-    export PYENV_ROOT="$HOME/.pyenv"
+    export PYENV_ROOT="${PYENV_ROOT:-$HOME/.pyenv}"
+    if [ -d "$PYENV_ROOT/bin" ]; then
+      path=("$PYENV_ROOT/bin" $path)
+    fi
     if command -v pyenv >/dev/null; then
-      export PATH="$PYENV_ROOT/bin:$PATH"
       eval "$(pyenv init -)"
-      eval "$(pyenv virtualenv-init -)"
+      if command -v pyenv-virtualenv-init >/dev/null; then
+        eval "$(pyenv virtualenv-init -)"
+      fi
     fi
 
     # ======================================================================
     # 🐹 Go Lang
     # ======================================================================
-    export GOROOT=/usr/local/go
-    export GOPATH=$HOME/go
-    export PATH=$GOPATH/bin:$GOROOT/bin:$PATH
+    if [ -z "$GOROOT" ] && [ -d /usr/local/go ]; then
+      export GOROOT=/usr/local/go
+    fi
+    if [ -n "$GOROOT" ] && [ -d "$GOROOT/bin" ]; then
+      path=("$GOROOT/bin" $path)
+    fi
+    export GOPATH="${GOPATH:-$HOME/go}"
+    if [ -d "$GOPATH/bin" ]; then
+      path=("$GOPATH/bin" $path)
+    fi
 
     ;;
 esac

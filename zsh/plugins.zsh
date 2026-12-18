@@ -8,8 +8,8 @@
 # Dependências: Oh My Zsh instalado
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025
-# Versão: 1.0.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.1.0
 # Licença: MIT
 # =====================================================================================
 plugins=(
@@ -19,7 +19,11 @@ plugins=(
 # =====================================================================================
 # 🚀 Inicialização do Oh My Zsh
 # =====================================================================================
-source $ZSH/oh-my-zsh.sh
+if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+else
+  echo "⚠️ Oh My Zsh não encontrado em $ZSH. Execute scripts/install.sh para instalá-lo." >&2
+fi
 
 # =====================================================================================
 # 💡 Plugins externos (carregados manualmente)

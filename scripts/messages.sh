@@ -12,8 +12,8 @@
 #   perfil ZSH com Git Bash no Windows Terminal após a instalação.
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Maio 2026 | Atualizado: Agosto 2026
-# Versão: 1.1.0
+# Data: Maio 2026 | Atualizado: Dezembro 2026
+# Versão: 1.1.1
 # Licença: MIT
 # Dependências: bash
 # =====================================================================================
@@ -33,11 +33,11 @@ show_windows_terminal_guidance() {
   printf "Para usar o ZSH e temas como padrão no Windows Terminal:"; br
   printf "📋 Crie um novo perfil com os dados abaixo:"; br
   br
-  printf "  • Nome: ZSH com Git Bash\n"
-  printf "  • Diretório inicial: %USERPROFILE%\n"
-  printf "  • Ícone: C:\\Program Files\\Git\\mingw64\\share\\git\\git-for-windows.ico\n"
-  printf "  • Executar como Administrador: Ativado\n"
-  printf "  • Linha de comando: C:\\Program Files\\Git\\usr\\bin\\zsh.exe -l\n"
+  printf '%s\n' "  • Nome: ZSH com Git Bash"
+  printf '%s\n' "  • Diretório inicial: %USERPROFILE%"
+  printf '%s\n' "  • Ícone: C:\\Program Files\\Git\\mingw64\\share\\git\\git-for-windows.ico"
+  printf '%s\n' "  • Executar como Administrador: Ativado"
+  printf '%s\n' "  • Linha de comando: C:\\Program Files\\Git\\usr\\bin\\zsh.exe -l"
   br
   printf "💡 Dica: Após criar o perfil, defina-o como padrão no Windows Terminal.\n"
 }

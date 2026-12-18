@@ -1,0 +1,27 @@
+# =====================================================================================
+# 📦 Aptfile - Pacotes essenciais (apt) dos .dotfiles
+#
+# Manifesto lido pelo install.sh no Ubuntu/Debian: um pacote por linha, sem
+# espaços; linhas iniciadas com # são comentários. `fastfetch` e `gh` não estão
+# aqui porque o install.sh instala cada um com fallback próprio (repositórios
+# padrão → repositório oficial do GitHub, no caso do gh).
+#
+# Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
+# Data: Dezembro 2026 | Atualizado: Dezembro 2026
+# Versão: 1.0.0
+# Licença: MIT
+# =====================================================================================
+
+# Ferramentas essenciais
+git
+zsh
+curl
+wget
+unzip
+tree
+
+# Sistema: compilação, certificados e locale
+build-essential
+ca-certificates
+locales
+git-lfs

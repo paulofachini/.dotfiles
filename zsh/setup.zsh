@@ -10,8 +10,8 @@
 # Dependências: Oh My Zsh, Powerlevel10k
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025 | Atualizado: Agosto 2026
-# Versão: 1.1.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.2.2
 # Licença: MIT
 # =====================================================================================
 
@@ -50,14 +50,17 @@ setopt COMPLETE_IN_WORD     # Autocomplete dentro de palavras
 # =====================================================================================
 # 🧠 Histórico
 # =====================================================================================
-HISTFILE=~/.zsh_history
+HISTFILE="$HOME/.zsh_history"
 HISTSIZE=5000
 SAVEHIST=5000
 
 # =====================================================================================
 # 🔍 Autocompletion e cache
 # =====================================================================================
-autoload -Uz compinit
-compinit -d ~/.cache/zcompdump-$HOST
+# O compinit é executado uma única vez pelo Oh My Zsh ao carregar plugins.zsh;
+# aqui ficam apenas os estilos de completação.
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+
+# Sinaliza que o setup foi carregado (verificação de ordem no .zshrc)
+typeset -g DOTFILES_SETUP_LOADED=1

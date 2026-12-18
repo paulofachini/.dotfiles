@@ -21,11 +21,13 @@
 # Dependências: Oh My Zsh, Powerlevel10k, plugins instalados
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025
-# Versão: 1.2.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.3.1
 # Licença: MIT
 # =====================================================================================
-DOTFILES_ZSH_DIR="$HOME/.dotfiles/zsh"
+# Resolve o caminho real do repositório a partir deste arquivo (segue symlinks)
+DOTFILES_ZSH_DIR="${${(%):-%x}:A:h}"
+DOTFILES_DIR="${DOTFILES_ZSH_DIR:h}"
 
 # =============================================================================
 # 1️⃣ Setup básico (instant prompt + opções de shell, histórico, autocomplete)
@@ -52,9 +54,9 @@ source "$DOTFILES_ZSH_DIR/languages.zsh"
 source "$DOTFILES_ZSH_DIR/theme.zsh"
 
 # ⚠️ Verificação de ordem
-if [[ -z "$POWERLEVEL9K_INSTANT_PROMPT" ]]; then
+if [[ -z "$DOTFILES_SETUP_LOADED" ]]; then
   echo "⚠️ AVISO ⚠️"
-  echo "O Powerlevel10k Instant Prompt não foi carregado corretamente!"
+  echo "O setup do Zsh (Powerlevel10k Instant Prompt) não foi carregado corretamente!"
   echo "Não altere a ordem de carregamento no .zshrc."
 fi
 

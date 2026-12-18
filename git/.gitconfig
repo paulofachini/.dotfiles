@@ -9,7 +9,7 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.3.3
+# Versão: 1.4.0
 # Licença: MIT
 # =====================================================================================
 
@@ -41,7 +41,7 @@
 [alias]
 	aliases = ! git config --list | awk '/alias/{ print $1 }' | perl -pe 's/alias\\.//g' | perl -pe 's/=.+//g'
 	a = !git add
-	c = !git commit -m
+	c = "!f() { a=\"\"; if [ \"$1\" = \"-a\" ]; then a=\"-a\"; shift; fi; if [ $# -eq 0 ]; then git commit $a; elif [ \"$1\" = \"-m\" ]; then git commit $a \"$@\"; else git commit $a -m \"$@\"; fi; }; f"
 	co = !git checkout
 	cm = !git checkout main
     s = !git status -s

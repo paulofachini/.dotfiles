@@ -22,8 +22,8 @@
 # Uso: bash scripts/install-zsh-gitbash.sh
 # Dependências: bash, curl, tar, powershell.exe
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Maio 2026 | Atualizado: Agosto 2026
-# Versão: 1.2.0
+# Data: Maio 2026 | Atualizado: Dezembro 2026
+# Versão: 1.3.0
 # Licença: MIT
 # =====================================================================================
 
@@ -31,6 +31,7 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -f "$SCRIPT_DIR/utils.sh" ]]; then
+  # shellcheck source=scripts/utils.sh
   source "$SCRIPT_DIR/utils.sh"
 else
   br()      { local n="${1:-1}"; for ((i=0;i<n;i++)); do printf "\n"; done; }
@@ -43,6 +44,8 @@ fi
 # ─────────────────────────────────────────────────────────────────────────────
 # Pacotes MSYS2 (msys/x86_64)
 # As versões são resolvidas dinamicamente no mirror para evitar 404 em updates.
+# Como os nomes variam a cada release, não é possível fixar checksums neste
+# script; a integridade é garantida por TLS estrito + download_file() abaixo.
 # ─────────────────────────────────────────────────────────────────────────────
 MSYS2_MIRROR="https://mirror.msys2.org/msys/x86_64"
 ZSH_PKG=""
@@ -50,6 +53,13 @@ NCURSES_PKG=""
 LIBPCRE_PKG=""
 ZSTD_HELPER_URL="https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-v1.5.7-win64.zip"
 
+# Download com HTTPS estrito e checagem de conteúdo não vazio.
+# Uso: download_file <url> <destino>
+download_file() {
+  local url="$1" dest="$2"
+  curl --proto '=https' --tlsv1.2 -fsSL "$url" -o "$dest" || return 1
+  [ -s "$dest" ] || return 1
+}
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Verificação: já instalado?
@@ -88,7 +98,7 @@ download_zstd_helper() {
   local helper_dir="$TMP_DIR/zstd-helper"
   mkdir -p "$helper_dir"
 
-  curl -fsSL "$ZSTD_HELPER_URL" -o "$helper_zip" || error "Falha ao baixar helper zstd portátil."
+  download_file "$ZSTD_HELPER_URL" "$helper_zip" || error "Falha ao baixar helper zstd portátil."
 
   local helper_zip_win helper_dir_win
   helper_zip_win="$(cygpath -w "$helper_zip")"
@@ -118,7 +128,7 @@ extract_pkg_to() {
 
 download_packages() {
   local mirror_index
-  mirror_index="$(curl -fsSL "$MSYS2_MIRROR/")" || error "Falha ao consultar índice do mirror MSYS2."
+  mirror_index="$(curl --proto '=https' --tlsv1.2 -fsSL "$MSYS2_MIRROR/")" || error "Falha ao consultar índice do mirror MSYS2."
 
   find_latest_pkg() {
     local package_prefix="$1"
@@ -140,7 +150,7 @@ download_packages() {
 
   for pkg in "$ZSH_PKG" "$NCURSES_PKG" "$LIBPCRE_PKG"; do
     info "- $pkg..."
-    curl -fsSL "$MSYS2_MIRROR/$pkg" -o "$TMP_DIR/$pkg" || error "Falha ao baixar: $MSYS2_MIRROR/$pkg"
+    download_file "$MSYS2_MIRROR/$pkg" "$TMP_DIR/$pkg" || error "Falha ao baixar: $MSYS2_MIRROR/$pkg"
   done
 }
 

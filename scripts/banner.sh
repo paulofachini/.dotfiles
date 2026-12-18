@@ -9,8 +9,8 @@
 #
 # Uso: ./banner.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025
-# Versão: 1.0.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.1.0
 # Licença: MIT
 # Dependências: bash, zsh
 # =====================================================================================
@@ -61,7 +61,7 @@ apply_rainbow_gradient() {
     
     printf "\033[38;2;%d;%d;%dm%s" "$r" "$g" "$b" "${text:$i:1}"
   done
-  printf "${RESET}"
+  printf "%s" "$RESET"
 }
 
 # Quebra linha N vezes
@@ -87,14 +87,15 @@ printfrg_bold() {
 }
 
 print_rainbow_gradient_ascii() {
-  local array_name="$1"
-  eval "for line in \"\${${array_name}[@]}\"; do
-    apply_rainbow_gradient \"\$line\"
+  local -n arr="$1"
+  for line in "${arr[@]}"; do
+    apply_rainbow_gradient "$line"
     br
-  done"
+  done
   br
 }
 
+# shellcheck disable=SC2034  # usado via referência de nome em print_rainbow_gradient_ascii
 ascii_art=(
 "                                                                             "
 "            ░██               ░██        ░████ ░██░██                        "
@@ -110,13 +111,13 @@ ascii_art=(
 
 print_text() {
   printfrg_bold "...está configurado e pronto para uso! 🎉"; br 2
-  printf "Antes de começar, dê uma olhada nos diretórios e arquivos ${AMARELO}zsh${RESET}, ${AMARELO}git${RESET} e ${AMARELO}wsl${RESET}"; br
-  printf "neles você pode ajustar aliases, plugins, variáveis de ambiente, entre outros"; br
-  printf "e para obter ajuda sobre os comandos, execute: ${VERDE}dotfiles_help${RESET}"; br 2
-  printf "${BOLD}Links úteis:${RESET}"; br
-  printf "  • 📚 Repositório: ${AZUL}https://github.com/paulofachini/dotfiles${RESET}"; br
-  printf "  • 🐙 GitHub: ${AZUL}https://github.com/paulofachini${RESET}"; br
-  printf "  • 💻 Site: ${AZUL}https://paulofachini.dev.br${RESET}"; br 2
+  printf "Antes de começar, dê uma olhada nos diretórios e arquivos %szsh%s, %sgit%s e %sos%s\n" "$AMARELO" "$RESET" "$AMARELO" "$RESET" "$AMARELO" "$RESET"
+  printf "neles você pode ajustar aliases, plugins, variáveis de ambiente, entre outros\n"
+  printf "e para obter ajuda sobre os comandos, execute: %sdotfiles_help%s\n\n" "$VERDE" "$RESET"
+  printf "%sLinks úteis:%s\n" "$BOLD" "$RESET"
+  printf "  • 📚 Repositório: %shttps://github.com/paulofachini/.dotfiles%s\n" "$AZUL" "$RESET"
+  printf "  • 🐙 GitHub: %shttps://github.com/paulofachini%s\n" "$AZUL" "$RESET"
+  printf "  • 💻 Site: %shttps://paulofachini.dev.br%s\n\n" "$AZUL" "$RESET"
   printfrg "🌈✨ Aproveite o seu terminal!"; br 2
 }
 

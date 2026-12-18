@@ -1,0 +1,34 @@
+# =====================================================================================
+# 🔧 .editorconfig - Configuração de estilo de código para o projeto
+#
+# Define regras de formatação consistentes entre editores e IDEs.
+# Requer o plugin EditorConfig no editor (VS Code, Vim, JetBrains, etc.).
+#
+# Uso: automático ao abrir arquivos do projeto.
+# Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
+# Data: Dezembro 2026 | Atualizado: Dezembro 2026
+# Versão: 1.0.0
+# Licença: MIT
+# =====================================================================================
+
+root = true
+
+[*]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.{sh,zsh}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab
+
+[*.yml]
+indent_size = 2

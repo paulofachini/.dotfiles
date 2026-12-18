@@ -8,21 +8,23 @@
 # - Funções interativas com validação de entrada
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025
-# Versão: 1.3.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.9.0
 # Licença: MIT
 # =====================================================================================
 
-DOTFILES_DIR="$HOME/.dotfiles"
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 
 # =====================================================================================
 # 🧰 .dotfiles aliases para as funções
 # =====================================================================================
 alias dotfiles_help="dothelp"
 alias dotfiles_update="dotupdate"
+alias dotfiles_uninstall="dotuninstall"
 alias dotfiles_theme="themeupdate"
 alias dotfiles_reload='source ~/.zshrc'
 alias dotfiles_ghtoken="ghtoken"
+alias dotfiles_diagnostic="dotdoctor"
 
 # =====================================================================================
 # ℹ️ Função para exibir ajuda dos .dotfiles
@@ -33,19 +35,22 @@ alias dotfiles_ghtoken="ghtoken"
 # Dependências: N/A
 # =====================================================================================
 dothelp() {
-    VERDE='\033[38;2;0;255;0m'
-    AMARELO='\033[38;2;255;255;0m'
-    BOLD='\033[1m'
-    RESET='\033[0m'
-    
+    local VERDE=$'\033[38;2;0;255;0m'
+    local AMARELO=$'\033[38;2;255;255;0m'
+    local BOLD=$'\033[1m'
+    local RESET=$'\033[0m'
+
     printf "\n"
-    printf "${BOLD}ℹ️ Ajuda .dotfiles\n\n"
-    printf "${BOLD}Comandos disponíveis:${RESET}\n"
-    printf "  • ${VERDE}dotfiles_help${RESET}: Mostra esta ajuda\n"
-    printf "  • ${VERDE}dotfiles_update${RESET}: Atualiza os dotfiles\n"
-    printf "  • ${VERDE}dotfiles_theme${RESET}: Altera o tema do Powerlevel10k\n"
-    printf "  • ${VERDE}dotfiles_ghtoken${RESET}: Configura GitHub CLI token\n"
-    printf "  • ${VERDE}dotfiles_reload${RESET}: Recarrega o Zsh (${AMARELO}source ~/.zshrc${RESET})\n\n"
+    printf "%sℹ️ Ajuda .dotfiles%s\n\n" "$BOLD" "$RESET"
+    printf "%sComandos disponíveis:%s\n" "$BOLD" "$RESET"
+    printf "  • %sdotfiles_help%s (dothelp): Mostra esta ajuda\n" "$VERDE" "$RESET"
+    printf "  • %sdotfiles_update%s (dotupdate) [branch]: Atualiza os dotfiles (padrão: main)\n" "$VERDE" "$RESET"
+    printf "  • %sdotfiles_uninstall%s (dotuninstall): Desinstala os .dotfiles (remove symlinks, preserva locais)\n" "$VERDE" "$RESET"
+    printf "  • %sdotfiles_theme%s (themeupdate): Altera o tema do Powerlevel10k\n" "$VERDE" "$RESET"
+    printf "  • %sdotfiles_ghtoken%s (ghtoken): Configura o token do GitHub CLI\n" "$VERDE" "$RESET"
+    printf "  • %sdotfiles_reload%s: Recarrega o Zsh (%ssource ~/.zshrc%s)\n" "$VERDE" "$RESET" "$AMARELO" "$RESET"
+    printf "  • %sdotfiles_diagnostic%s (dotdoctor): Diagnostica o ambiente, sem alterar nada\n" "$VERDE" "$RESET"
+    printf "  • %sgclean%s: Remove branches locais já mescladas (preserva main/master)\n\n" "$VERDE" "$RESET"
 }
 
 # =====================================================================================
@@ -56,6 +61,8 @@ dothelp() {
 # Exemplo: dotupdate develop (atualiza usando a branch develop)
 # Descrição: Atualiza o repositório dos .dotfiles, aplica as alterações
 # e restaura as configurações personalizadas.
+# Se a atualização alterar scripts/, o install.sh é executado para manter as
+# dependências sincronizadas (desative com DOTFILES_SKIP_DEPS=1).
 # Esta função também atualiza o tema do Powerlevel10k e executa o script de
 # restauração restore.sh.
 # Ela é útil para manter o ambiente de desenvolvimento sempre atualizado com as últimas
@@ -64,12 +71,17 @@ dothelp() {
 # =====================================================================================
 dotupdate() {
     local target_branch="${1:-main}"
+    local prev_head=""
 
     echo "📦 Atualizando o repositório dos .dotfiles..."
     echo "🌿 Branch alvo: $target_branch"
     
     # Entrar no diretório do .dotfiles
     cd "$DOTFILES_DIR" || { echo "❌ Diretório $DOTFILES_DIR não encontrado"; return 1; }
+
+    # Guarda o HEAD atual para detectar depois se a atualização mudou
+    # os scripts de instalação (e, portanto, as dependências necessárias).
+    prev_head="$(git rev-parse HEAD 2>/dev/null || true)"
 
     # Buscar alterações do remoto
     git fetch origin || { echo "❌ Falha ao buscar alterações do remoto"; cd "$HOME"; return 1; }
@@ -90,14 +102,39 @@ dotupdate() {
 
     # Sincronizar branch local com a branch remota
     git reset --hard "origin/$target_branch" || { echo "❌ Falha ao sincronizar $target_branch com origin/$target_branch"; cd "$HOME"; return 1; }
-    git clean -fdx || { echo "❌ Falha ao limpar arquivos não rastreados"; cd "$HOME"; return 1; }
+    # -fd (sem -x): preserva arquivos ignorados gerados localmente, como zsh/.p10k.zsh
+    git clean -fd || { echo "❌ Falha ao limpar arquivos não rastreados"; cd "$HOME"; return 1; }
+
+    # Sincroniza dependências quando a atualização alterou os scripts de instalação.
+    # Desative com DOTFILES_SKIP_DEPS=1 se preferir atualizar só os arquivos.
+    if [ -n "$prev_head" ] && ! git diff --quiet "$prev_head" HEAD -- scripts/ 2>/dev/null; then
+        if [ "${DOTFILES_SKIP_DEPS:-0}" = "1" ]; then
+            echo "⏭️ Scripts de instalação alterados, mas DOTFILES_SKIP_DEPS=1 — pulando dependências."
+        else
+            echo "📦 Scripts de instalação alterados — verificando dependências..."
+            if ! bash "$DOTFILES_DIR/scripts/install.sh"; then
+                echo "⚠️ Não foi possível atualizar as dependências automaticamente."
+                echo "   Execute manualmente: bash ~/.dotfiles/scripts/install.sh"
+            fi
+        fi
+    fi
+
     cd "$HOME"
 
-    themeupdate
+    # Só recria o tema padrão se ainda não existir; preserva temas customizados
+    if [ ! -f "$DOTFILES_DIR/zsh/.p10k.zsh" ]; then
+        if ! themeupdate; then
+            echo "❌ Falha ao aplicar o tema padrão."
+            return 1
+        fi
+    fi
 
     # Restaurar symlinks e configurações
     echo "🔄 Aplicando as configurações com script de restauração restore.sh..."
-    "$DOTFILES_DIR/scripts/restore.sh"
+    if ! "$DOTFILES_DIR/scripts/restore.sh"; then
+        echo "❌ Falha ao restaurar os symlinks."
+        return 1
+    fi
     echo "🎉 .dotfiles atualizados com sucesso!"
 
     # Banner de boas-vindas
@@ -120,9 +157,13 @@ themeupdate() {
     cd "$DOTFILES_DIR" || { echo "❌ Diretório $DOTFILES_DIR não encontrado"; return 1; }
 
     # Seleciona o tema do Powerlevel10k
-    "$DOTFILES_DIR/scripts/select-theme.sh"
+    if ! "$DOTFILES_DIR/scripts/select-theme.sh"; then
+        echo "❌ Falha ao atualizar o tema do Powerlevel10k."
+        cd "$HOME" || true
+        return 1
+    fi
 
-    cd $HOME
+    cd "$HOME" || return 1
     echo "🎨 Tema do Powerlevel10k atualizado com sucesso!"
 }
 
@@ -141,7 +182,13 @@ mkcd() {
 # Exemplo: gclean (remove todas as branches locais já mescladas)
 # =====================================================================================
 gclean() {
-    git branch --merged | grep -v "\*" | xargs -n 1 git branch -d
+    local current branch
+    current=$(git branch --show-current)
+    while read -r branch; do
+        [[ -z "$branch" || "$branch" == "$current" ]] && continue
+        [[ "$branch" == "main" || "$branch" == "master" ]] && continue
+        git branch -d "$branch"
+    done < <(git branch --format='%(refname:short)' --merged)
 }
 
 # =====================================================================================
@@ -194,6 +241,12 @@ extract() {
 # Dependências: gh (GitHub CLI)
 # =====================================================================================
 ghtoken() {
+    if ! command -v gh >/dev/null 2>&1; then
+        echo "❌ GitHub CLI (gh) não encontrado. Instale-o antes de configurar o token."
+        echo ""
+        return 1
+    fi
+
     echo ""
     echo "🐙 Configuração do GitHub CLI"
     echo ""
@@ -256,8 +309,11 @@ EOF
 
     # Atualizar ou adicionar o token
     if grep -q "export GH_TOKEN=" "$zshenv_local"; then
-        # Token já existe, atualizar
-        sed -i.bak "s|export GH_TOKEN=.*|export GH_TOKEN=\"$token\"|g" "$zshenv_local"
+        # Token já existe, atualizar (escapa caracteres especiais do sed)
+        local escaped_token="${token//\\/\\\\}"
+        escaped_token="${escaped_token//&/\\&}"
+        escaped_token="${escaped_token//|/\\|}"
+        sed -i.bak "s|export GH_TOKEN=.*|export GH_TOKEN=\"$escaped_token\"|g" "$zshenv_local"
         rm -f "$zshenv_local.bak"
     else
         # Token não existe, adicionar
@@ -296,4 +352,39 @@ EOF
         echo ""
         return 1
     fi
+}
+
+# =====================================================================================
+# 🗑️ Função para desinstalar os .dotfiles
+# Uso: dotuninstall [opções]
+# Alias: dotfiles_uninstall
+# Exemplo: dotfiles_uninstall --yes
+# Descrição: Executa scripts/uninstall.sh, que remove os symlinks do $HOME que
+# apontam para o repositório, preservando os arquivos locais (.zshrc.local etc.).
+# Opções: --yes/-y (sem confirmação), --dotfiles, --zsh, --all (ver README).
+# Dependências: scripts/uninstall.sh
+# =====================================================================================
+dotuninstall() {
+    if [ ! -f "$DOTFILES_DIR/scripts/uninstall.sh" ]; then
+        echo "❌ scripts/uninstall.sh não encontrado em $DOTFILES_DIR"
+        return 1
+    fi
+    bash "$DOTFILES_DIR/scripts/uninstall.sh" "$@"
+}
+
+# =====================================================================================
+# 🩺 Função para diagnosticar o ambiente dos .dotfiles
+# Uso: dotdoctor
+# Alias: dotfiles_diagnostic
+# Exemplo: dotfiles_diagnostic (verifica o ambiente sem alterar nada)
+# Descrição: Executa scripts/dotdoctor.sh, que confere ferramentas, Oh My Zsh,
+# plugins, tema, symlinks, locale, Git e autenticação do GitHub CLI.
+# Dependências: scripts/dotdoctor.sh
+# =====================================================================================
+dotdoctor() {
+    if [ ! -f "$DOTFILES_DIR/scripts/dotdoctor.sh" ]; then
+        echo "❌ scripts/dotdoctor.sh não encontrado em $DOTFILES_DIR"
+        return 1
+    fi
+    bash "$DOTFILES_DIR/scripts/dotdoctor.sh"
 }

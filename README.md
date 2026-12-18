@@ -36,7 +36,7 @@ O objetivo é ter um ambiente produtivo, bonito e facilmente replicável com um 
 Antes de começar, garanta que você tenha:
 
 - **Fonte Nerd Font**: Instale a fonte **[MesloLGS NF](https://github.com/romkatv/powerlevel10k?tab=readme-ov-file#meslo-nerd-font-patched-for-powerlevel10k)** e **configure-a como padrão** no seu terminal.
-- **Linux / WSL**: execute o instalador no terminal Bash.
+- **Linux / WSL (Ubuntu/Debian)**: execute o instalador no terminal Bash. Em outras distros o script aborta com uma mensagem indicando o suporte restrito.
 - **Windows**:
   instale o Git for Windows manualmente com `winget install --id Git.Git -e --source winget`.
 - **Windows**:
@@ -54,15 +54,21 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/m
 O script de instalação fará o seguinte:
 
 - **Linux / WSL (Ubuntu)**:
-  instala dependências com `apt`, configura `locale` `pt_BR.UTF-8`, instala GitHub CLI e define o `zsh` como shell padrão.
+  instala as dependências do manifesto `os/linux/Aptfile` com `apt` (inclui `fastfetch`), configura `locale` `pt_BR.UTF-8`, instala GitHub CLI e define o `zsh` como shell padrão. Em outras distros, o script aborta com uma mensagem indicando o suporte restrito a Ubuntu/Debian.
 - **Windows (Git Bash)**:
-  instala `zsh` automaticamente (global com Admin ou local sem Admin) e instala GitHub CLI.
+  instala `zsh` automaticamente (requer execução como Administrador) e instala GitHub CLI.
 - **macOS**:
-  instala e configura Homebrew (se necessário), instala dependências essenciais (incluindo GitHub CLI), usa o `zsh` nativo do macOS e define como shell padrão.
+  instala e configura Homebrew (se necessário), instala as dependências do manifesto `os/macos/Brewfile` via `brew bundle` (incluindo GitHub CLI), usa o `zsh` nativo do macOS e define como shell padrão.
 - **Todas as Plataformas**:
   instala Oh My Zsh, plugins, tema Powerlevel10k, clona/atualiza `~/.dotfiles` e cria os symlinks de configuração.
 
 Ao final, **reinicie seu terminal** para que todas as mudanças tenham efeito.
+
+Em execuções não interativas (sem TTY), o tema padrão Clean é aplicado automaticamente. Para pré-escolher o tema já na primeira instalação (vale também no terminal interativo), use `DOTFILES_THEME=1|2|3` no comando único:
+
+```bash
+DOTFILES_THEME=2 bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/main/scripts/install.sh)"
+```
 
 ### 🪟 Configurando o perfil ZSH com Git Bash no Windows Terminal
 
@@ -94,9 +100,11 @@ Após a instalação, você pode utilizar comandos práticos para gerenciar e pe
 | ------------------ | -------------------------------------------------------------------------------------------- |
 | `dotfiles_help`    | Exibe uma lista de comandos úteis e ajuda dos `.dotfiles`.                                   |
 | `dotfiles_update`  | Atualiza o repositório dos `.dotfiles`, aplica as últimas configurações e restaura symlinks. |
+| `dotfiles_uninstall` | Desinstala os `.dotfiles`, removendo os symlinks e preservando seus arquivos locais.       |
 | `dotfiles_theme`   | Abre o seletor interativo de tema Powerlevel10k para personalizar o visual do terminal.      |
 | `dotfiles_ghtoken` | Configura o token do GitHub CLI de forma interativa e segura no arquivo `.zshenv.local`.     |
 | `dotfiles_reload`  | Recarrega o Zsh aplicando imediatamente as alterações feitas nos arquivos de configuração.   |
+| `dotfiles_diagnostic` | Diagnostica o ambiente (ferramentas, symlinks, tema, Git e GitHub CLI), sem alterar nada. |
 
 Esses comandos estão disponíveis automaticamente após a instalação e facilitam a manutenção e personalização do seu ambiente.
 
@@ -110,7 +118,39 @@ Para manter suas configurações atualizadas com as últimas mudanças do reposi
 dotfiles_update
 ```
 
-Este comando (um alias para a função `dotupdate()`) irá automaticamente baixar as novidades, recriar os symlinks e recarregar seu shell.
+Este comando (um alias para a função `dotupdate()`) irá automaticamente baixar as novidades, recriar os symlinks e aplicar as configurações. Se a atualização alterar arquivos de `scripts/`, o `install.sh` é executado em seguida para instalar eventuais dependências novas — use `DOTFILES_SKIP_DEPS=1 dotfiles_update` para pular essa etapa.
+
+O arquivo `zsh/.p10k.zsh` é preservado durante a atualização, então temas personalizados (inclusive os criados com `p10k configure`) não são sobrescritos.
+
+---
+
+## 🗑️ Desinstalando os .dotfiles
+
+Para desfazer a instalação dos .dotfiles, basta executar o comando:
+
+```shell
+dotfiles_uninstall
+```
+
+Este comando (um alias para a função `dotuninstall()`) executa `scripts/uninstall.sh`, que remove apenas os symlinks do `$HOME` que apontam para `~/.dotfiles`, **preserva** seus arquivos locais (`.zshrc.local`, `.zshenv.local`, `.gitconfig.local`) e mantém o clone do repositório e o Oh My Zsh, a menos que você peça — tudo após uma confirmação.
+
+Use `--yes` (`-y`) para pular a confirmação (obrigatório em ambiente sem TTY, ex.: CI), `--dotfiles` para remover também `~/.dotfiles`, `--zsh` para remover também Oh My Zsh, plugins e o tema Powerlevel10k, e `--all` como atalho para `--dotfiles --zsh`. Um symlink apontando para fora do repositório é sempre preservado, e um tema customizado em `zsh/.p10k.zsh` é avisado antes da remoção.
+
+O mesmo resultado pode ser obtido diretamente com `bash ~/.dotfiles/scripts/uninstall.sh`. Para voltar o shell padrão: `chsh -s /bin/bash`.
+
+---
+
+## 🩺 Diagnosticando o ambiente
+
+Para verificar se o ambiente está saudável, basta executar o comando:
+
+```shell
+dotfiles_diagnostic
+```
+
+Este comando (um alias para a função `dotdoctor()`) executa `scripts/dotdoctor.sh`, que confere as ferramentas (`git`, `zsh`, `curl`, `tar`, `gh`), o Oh My Zsh com seus plugins, o tema `.p10k.zsh`, os symlinks do `$HOME`, o shell padrão, o locale `pt_BR`, a configuração do Git e a autenticação do GitHub CLI. Tudo é feito **somente leitura**, sem alterar nada no sistema.
+
+O resumo final mostra `✅`/`⚠️`/`❌` e o script sai com código 1 apenas quando há `❌`; avisos não interrompem a execução. O mesmo diagnóstico pode ser chamado diretamente com `bash ~/.dotfiles/scripts/dotdoctor.sh`.
 
 ---
 
@@ -176,6 +216,7 @@ A estrutura modular facilita a personalização. Você pode editar os seguintes 
 - **`zsh/languages.zsh`**: Configure as ferramentas para suas linguagens de programação.
 - **`.zshrc.local`**: configurações **privadas** apenas para shells interativos (aliases, funções). Para variáveis de ambiente e tokens disponíveis em toda invocação, use `~/.zshenv.local`.
 - **`os/linux/symlinks.conf`**: Arquivo de manifesto que define quais arquivos do repositório devem ser linkados para o seu `$HOME` no Linux/WSL.
+- **`os/linux/.wslconfig_*`**: configurações de memória/CPU do WSL2 — copiadas manualmente para o perfil do Windows (veja a seção abaixo).
 
 ### 🌐 Variáveis de ambiente em todas as invocações (`.zshenv`)
 
@@ -225,6 +266,19 @@ Você pode adicionar outros arquivos seguindo esse padrão. Comentários (linhas
 ```shell
 dotfiles_reload
 ```
+
+### ⚙️ Configurações do WSL (`.wslconfig`)
+
+Os arquivos `os/linux/.wslconfig_desktop` e `os/linux/.wslconfig_note` controlam memória, CPUs e swap do WSL2. Eles ficam **fora** do `$HOME` do WSL — o `.wslconfig` vive na pasta do usuário no Windows —, por isso não podem ser criados como symlinks pelo `restore.sh` e precisam ser copiados manualmente:
+
+```shell
+# Escolha a variante adequada à sua máquina
+cp ~/.dotfiles/os/linux/.wslconfig_desktop "/mnt/c/Users/$USER/.wslconfig"
+# ou
+cp ~/.dotfiles/os/linux/.wslconfig_note "/mnt/c/Users/$USER/.wslconfig"
+```
+
+Depois reinicie o WSL (`wsl --shutdown` no PowerShell) para aplicar as alterações. O `install.sh` exibe esse aviso automaticamente quando detecta WSL e não encontra `.wslconfig` no perfil do Windows.
 
 ### 🤖 Instruções para agentes de IA (OpenCode)
 
@@ -294,28 +348,33 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 │   ├── AGENTS.md                → Preferências pessoais (linkadas em `~/AGENTS.md`).
 │   └── .agents/skills/          → Skills globais (linkadas em `~/.agents/skills/`).
 ├── git/
-│   └── .gitconfig               → Configurações do Git (ex: nome de usuário, e-mail, aliases).
+│   ├── .gitconfig               → Configurações do Git (ex: nome de usuário, e-mail, aliases).
+│   └── .gitconfig.local.example → Modelo para configurações locais do Git (não versionadas).
 ├── os/
+│   ├── common/                  → Configurações comuns a todas as plataformas.
+│   │   └── symlinks.conf        → Symlinks compartilhados (Linux/macOS/Windows).
 │   ├── linux/                   → Configurações específicas do Linux/WSL.
 │   │   ├── .wslconfig_desktop   → Configurações do WSL do Desktop.
 │   │   ├── .wslconfig_note      → Configurações do WSL do Notebook.
-│   │   └── symlinks.conf        → Symlinks do Linux/WSL.
+│   │   └── Aptfile              → Manifesto de pacotes apt do Ubuntu/Debian.
 │   ├── windows/                 → Configurações específicas do Windows (Git Bash).
-│   │   └── symlinks.conf        → Symlinks do Windows.
-│   └── macos/                   → Configurações específicas do macOS (Fase 3).
-│       └── symlinks.conf        → Symlinks do macOS (Fase 3).
+│   └── macos/                   → Configurações específicas do macOS.
+│       └── Brewfile             → Manifesto de pacotes do Homebrew, usado pelo install.sh.
 ├── scripts/
 │   ├── banner.sh                → Exibe uma mensagem de boas-vindas personalizada.
+│   ├── dotdoctor.sh             → Diagnóstico do ambiente (somente leitura).
 │   ├── install.sh               → Script principal de instalação (detecta o OS automaticamente).
 │   ├── install-zsh-gitbash.sh   → Instala zsh via pacotes MSYS2 no Git Bash (Windows).
 │   ├── messages.sh              → Mensagens auxiliares exibidas ao final da instalação.
 │   ├── restore.sh               → Script para restaurar e criar os symlinks no diretório `$HOME`.
 │   ├── select-theme.sh          → Script para selecionar o tema do Powerlevel10k.
 │   ├── test.sh                  → Testes automatizados para validar a instalação.
+│   ├── uninstall.sh             → Desinstalação segura (remove symlinks, preserva arquivos locais).
 │   └── utils.sh                 → Funções utilitárias compartilhadas (detect_os, is_wsl, etc.).
 ├── zsh/
 │   ├── .zshenv                  → Variáveis de ambiente para toda invocação do zsh.
 │   ├── .zshenv.local.example    → Modelo para configurações locais (não versionadas).
+│   ├── .zshrc.local.example     → Modelo para configurações locais do shell interativo.
 │   ├── .p10k-clean.zsh          → Tema Powerlevel10k (visual limpo).
 │   ├── .p10k-darkest.zsh        → Tema Powerlevel10k (visual escuro).
 │   ├── .p10k-rainbow.zsh        → Tema Powerlevel10k (visual colorido).
@@ -327,7 +386,15 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 │   ├── plugins.zsh              → Oh My Zsh + plugins externos.
 │   ├── setup.zsh                → Configurações do Powerlevel10k, histórico e autocompletion.
 │   └── theme.zsh                → Define e carrega o tema Powerlevel10k.
+├── .dockerignore                → Arquivos excluídos do contexto de build Docker.
+├── .gitattributes               → Regras de EOL/encoding aplicadas aos arquivos do repositório.
+├── .gitignore                   → Arquivos locais que não são versionados.
+├── .editorconfig                → Configuração de estilo de código (indentação 2 espaços, LF, UTF-8).
+├── .github/
+│   └── workflows/ci.yml         → CI: lint (shellcheck), sintaxe Bash/Zsh e instalação em matriz Linux/macOS/Windows.
 ├── Dockerfile                   → Dockerfile para testes automatizados em ambiente isolado.
+├── Makefile                     → Targets de desenvolvimento (lint, test, install, ci, clean).
+├── images/                      → Imagens usadas neste README.
 ├── LICENSE                      → Licença do projeto.
 ├── README.en.md                 → Este arquivo em Inglês.
 └── README.md                    → Este arquivo em Português.
@@ -350,6 +417,46 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 ### Windows Terminal
 
 ![Windows Terminal](images/windows-terminal.png)
+
+## ⚙️ Automação e Qualidade de Código
+
+### Makefile (desenvolvimento)
+
+Targets para mantenedores (`make <target>`):
+
+| Target      | Descrição                                           |
+| ----------- | --------------------------------------------------- |
+| `lint`      | Roda `shellcheck` em todos os scripts `.sh`         |
+| `test`      | Executa a suíte de testes no container              |
+| `install`   | Instalação fresh no container Docker                |
+| `ci`        | Pipeline completo: lint + build + install + test    |
+| `clean`     | Remove imagem Docker de teste e `Brewfile.lock.json` |
+
+> **Nota**: usuário final usa os comandos `dotfiles_*` (`dotfiles_update`, `dotfiles_help`, `dotfiles_doctor`, `dotfiles_uninstall`, `dotfiles_theme`, `dotfiles_reload`, `dotfiles_gclean`). O Makefile é para desenvolvimento ativo do repositório.
+
+### EditorConfig
+
+O arquivo [`.editorconfig`](.editorconfig) garante formatação consistente entre editores:
+- Indentação: 2 espaços
+- Fim de linha: LF
+- Encoding: UTF-8
+- Remove espaços em branco no final das linhas
+- Adiciona nova linha final nos arquivos
+
+### Shellcheck
+
+Todos os scripts `.sh` passam no `shellcheck` sem warnings. O lint roda:
+- Local: `make lint` (ou `docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck:stable scripts/*.sh`)
+- CI: job `lint` no GitHub Actions
+
+### CI em Matriz
+
+O pipeline (`.github/workflows/ci.yml`) executa em três plataformas:
+- **Linux** (`ubuntu-latest`): sintaxe + shellcheck + instalação completa via Docker + testes
+- **macOS** (`macos-latest`): sintaxe + shellcheck + instalação nativa (Homebrew)
+- **Windows** (`windows-latest`): instalação do Zsh via MSYS2 no Git Bash
+
+---
 
 ## ©️ Licença
 
