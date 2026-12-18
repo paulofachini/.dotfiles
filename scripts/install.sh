@@ -26,6 +26,7 @@ set -e # Encerra o script se um comando falhar
 # está disponível localmente — define as funções mínimas necessárias inline.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -f "$SCRIPT_DIR/utils.sh" ]]; then
+  # shellcheck source=scripts/utils.sh
   source "$SCRIPT_DIR/utils.sh"
 else
   # Fallback inline para execução via curl pipe
@@ -266,7 +267,7 @@ case "$OS" in
         printf "❌ Falha ao baixar scripts/install-zsh-gitbash.sh."; br
         printf "   URLs tentadas:"; br
         for base in "${CANDIDATE_BASES[@]}"; do
-          printf "   - $base/scripts/install-zsh-gitbash.sh"; br
+          printf "   - %s/scripts/install-zsh-gitbash.sh\n" "$base"
         done
         printf "   Dica: para forçar uma ref específica, use DOTFILES_REF=<ref>."; br
         printf "   Como alternativa, execute a partir do repositório clonado:"; br
@@ -329,15 +330,14 @@ fi
 # Definir Zsh como shell padrão
 if [[ "$OS" == "linux" ]]; then
     # No Linux, usa chsh para definir o shell padrão via PAM
-    mensagem_zsh="🐚 Zsh definido como shell padrão."
     if [ "$SHELL" != "/usr/bin/zsh" ]; then
         if sudo chsh -s "$(which zsh)" "$USER"; then
-            printf "$mensagem_zsh"; br
+            printf "🐚 Zsh definido como shell padrão.\n"
         else
-            printf "⚠️ Não foi possível definir Zsh como padrão."; br
+            printf "⚠️ Não foi possível definir Zsh como padrão.\n"
         fi
     else
-        printf "$mensagem_zsh"; br
+        printf "🐚 Zsh definido como shell padrão.\n"
     fi
 elif [[ "$OS" == "windows" ]]; then
   # No Git Bash, chsh não está disponível.
@@ -463,15 +463,16 @@ if [[ "$OS" == "linux" ]] && grep -qi microsoft /proc/version 2>/dev/null \
   fi
   if [[ -n "$_wsl_profile" && -d "$_wsl_profile" && ! -f "$_wsl_profile/.wslconfig" ]]; then
     br
-    printf "⚙️ Para ajustar memória/CPU do WSL2, copie um dos arquivos para o seu perfil do Windows:"; br
-    printf "   cp ~/.dotfiles/os/linux/.wslconfig_desktop \"${_wsl_profile}/.wslconfig\""; br
-    printf "   (alternativas: .wslconfig_desktop | .wslconfig_note — veja a seção de estrutura do README)"; br
+    printf "⚙️ Para ajustar memória/CPU do WSL2, copie um dos arquivos para o seu perfil do Windows:\n"
+    printf "   cp ~/.dotfiles/os/linux/.wslconfig_desktop \"%s/.wslconfig\"\n" "$_wsl_profile"
+    printf "   (alternativas: .wslconfig_desktop | .wslconfig_note — veja a seção de estrutura do README)\n"
   fi
 fi
 
 # Orientação final para criar perfil ZSH com Git Bash no Windows Terminal
 if [[ "$OS" == "windows" ]]; then
     br
+    # shellcheck source=scripts/messages.sh
     source "$DOTFILES_DIR/scripts/messages.sh"
     show_windows_terminal_guidance
 fi

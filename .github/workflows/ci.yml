@@ -1,13 +1,13 @@
 # =====================================================================================
 # 🧪 ci.yml - Integração contínua dos .dotfiles
 #
-# Valida a sintaxe dos scripts Bash/Zsh e executa a instalação completa em um
-# container Linux isolado, usando o Dockerfile do repositório.
+# Valida a sintaxe dos scripts Bash/Zsh, roda shellcheck e executa a instalação
+# completa em matriz Linux/macOS/Windows.
 #
 # Uso: executado automaticamente em push para main e em pull request para main.
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.2.0
+# Versão: 2.0.0
 # Licença: MIT
 # =====================================================================================
 
@@ -23,6 +23,18 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    name: 🔍 Lint (shellcheck)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rodar shellcheck
+        run: |
+          docker pull koalaman/shellcheck:stable
+          docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck:stable scripts/*.sh
+
   sintaxe:
     name: 🧾 Sintaxe (Bash/Zsh)
     runs-on: ubuntu-latest
@@ -49,18 +61,51 @@ jobs:
             zsh -n "$f"
           done
 
-  instalacao-linux:
-    name: 🐧 Instalação completa (Docker)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  instalacao:
+    name: 📦 Instalação completa (${{ matrix.os }})
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        include:
+          - os: Linux (Ubuntu)
+            runs-on: ubuntu-latest
+            script: .dotfiles/scripts/install.sh
+          - os: macOS
+            runs-on: macos-latest
+            script: .dotfiles/scripts/install.sh
+          - os: Windows (Git Bash)
+            runs-on: windows-latest
+            script: .dotfiles/scripts/install-zsh-gitbash.sh
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Construir imagem
-        run: docker build -t dotfiles-test .
-
-      - name: Instalar e testar
+      - name: Configurar Git Bash (Windows)
+        if: runner.os == 'Windows'
         run: |
+          echo "C:\Program Files\Git\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        shell: powershell
+
+      - name: Instalar e testar (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: |
+          docker build -t dotfiles-test .
           docker run --rm dotfiles-test /bin/bash -c \
             "chmod +x .dotfiles/scripts/install.sh .dotfiles/scripts/test.sh && .dotfiles/scripts/install.sh && .dotfiles/scripts/test.sh"
+
+      - name: Instalar Zsh no Git Bash (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          chmod +x scripts/install-zsh-gitbash.sh
+          bash scripts/install-zsh-gitbash.sh
+        shell: bash
+
+      - name: Verificar instalação (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          zsh --version
+          ls -la ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
+          ls -la ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
+          ls -la ~/.oh-my-zsh/custom/themes/powerlevel10k
+        shell: bash

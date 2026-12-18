@@ -31,6 +31,7 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -f "$SCRIPT_DIR/utils.sh" ]]; then
+  # shellcheck source=scripts/utils.sh
   source "$SCRIPT_DIR/utils.sh"
 else
   br()      { local n="${1:-1}"; for ((i=0;i<n;i++)); do printf "\n"; done; }

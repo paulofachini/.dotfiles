@@ -24,8 +24,6 @@ ZSH_DIR="$DOTFILES_DIR/zsh"
 
 BOLD='\033[1m'
 RESET='\033[0m'
-GREEN='\033[38;2;0;255;0m'
-YELLOW='\033[38;2;255;255;0m'
 BLUE='\033[38;2;29;85;166m'
 
 CLEAN="🧼 Clean (padrão)"
@@ -57,17 +55,17 @@ set_theme() {
     return 1
   fi
   br
-  printf "${BOLD}${BLUE}🎨 Tema selecionado:${RESET} ${BOLD}$theme_name${RESET}\n"
+  printf "%s%s🎨 Tema selecionado:%s %s%s%s\n" "$BOLD" "$BLUE" "$RESET" "$BOLD" "$theme_name" "$RESET"
 }
 
 # Método que exibe a mensagem para o usuário escolher o tema
 show_theme_selection() {
   br
-  printf "${BOLD}Selecione um dos temas de sua preferência:${RESET}"; br
-  printf "  [1] - ${BOLD}${CLEAN}${RESET}: visual limpo e minimalista"; br
-  printf "  [2] - ${BOLD}${DARKEST}${RESET}: visual escuro"; br
-  printf "  [3] - ${BOLD}${RAINBOW}${RESET}: visual colorido"; br
-  printf "Digite o número do tema desejado [1-3] ou pressione [Enter] para selecionar o tema padrão:${RESET} "
+  printf "%sSelecione um dos temas de sua preferência:%s\n" "$BOLD" "$RESET"
+  printf "  [1] - %s%s%s: visual limpo e minimalista\n" "$BOLD" "$CLEAN" "$RESET"
+  printf "  [2] - %s%s%s: visual escuro\n" "$BOLD" "$DARKEST" "$RESET"
+  printf "  [3] - %s%s%s: visual colorido\n" "$BOLD" "$RAINBOW" "$RESET"
+  printf "Digite o número do tema desejado [1-3] ou pressione [Enter] para selecionar o tema padrão:%s " "$RESET"
   read -r THEME_CHOICE || THEME_CHOICE=""
   set_theme "$THEME_CHOICE"
   br

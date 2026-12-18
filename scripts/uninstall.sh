@@ -24,6 +24,7 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/utils.sh
 source "$SCRIPT_DIR/utils.sh"
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
@@ -66,7 +67,7 @@ while IFS= read -r line || [ -n "$line" ]; do
     case "$line" in
         ''|'#'*) continue ;;
     esac
-    read -r source_path target_path <<< "$line"
+    read -r _source_path target_path <<< "$line"
     if [ -z "$target_path" ]; then
         continue
     fi

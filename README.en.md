@@ -390,9 +390,11 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 ├── .dockerignore                → Files excluded from the Docker build context.
 ├── .gitattributes               → EOL/encoding rules applied to repository files.
 ├── .gitignore                   → Local files that are not versioned.
+├── .editorconfig                → Code style config (2-space indent, LF, UTF-8).
 ├── .github/
-│   └── workflows/ci.yml         → CI: Bash/Zsh syntax checks and full Docker installation.
+│   └── workflows/ci.yml         → CI: lint (shellcheck), Bash/Zsh syntax, and installation in Linux/macOS/Windows matrix.
 ├── Dockerfile                   → Dockerfile for automated tests in isolated environment.
+├── Makefile                     → Development targets (lint, test, install, ci, clean).
 ├── images/                      → Images used in this README.
 ├── LICENSE                      → Project license.
 ├── README.en.md                 → This file in English.
@@ -416,6 +418,46 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 ### Windows Terminal
 
 ![Windows Terminal](images/windows-terminal.png)
+
+## ⚙️ Automation and Code Quality
+
+### Makefile (development)
+
+Targets for maintainers (`make <target>`):
+
+| Target      | Description                                           |
+| ----------- | --------------------------------------------------- |
+| `lint`      | Runs `shellcheck` on all `.sh` scripts              |
+| `test`      | Runs the test suite in the container                |
+| `install`   | Fresh installation in Docker container              |
+| `ci`        | Full pipeline: lint + build + install + test        |
+| `clean`     | Removes Docker test image and `Brewfile.lock.json`  |
+
+> **Note**: end users use `dotfiles_*` commands (`dotfiles_update`, `dotfiles_help`, `dotfiles_doctor`, `dotfiles_uninstall`, `dotfiles_theme`, `dotfiles_reload`, `dotfiles_gclean`). The Makefile is for active repository development.
+
+### EditorConfig
+
+The [`.editorconfig`](.editorconfig) ensures consistent formatting across editors:
+- Indentation: 2 spaces
+- Line endings: LF
+- Encoding: UTF-8
+- Trim trailing whitespace
+- Insert final newline
+
+### Shellcheck
+
+All `.sh` scripts pass `shellcheck` with no warnings. The lint runs:
+- Local: `make lint` (or `docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck:stable scripts/*.sh`)
+- CI: `lint` job in GitHub Actions
+
+### CI Matrix
+
+The pipeline (`.github/workflows/ci.yml`) runs on three platforms:
+- **Linux** (`ubuntu-latest`): syntax + shellcheck + full Docker installation + tests
+- **macOS** (`macos-latest`): syntax + shellcheck + native installation (Homebrew)
+- **Windows** (`windows-latest`): Zsh installation via MSYS2 in Git Bash
+
+---
 
 ## ©️ License
 

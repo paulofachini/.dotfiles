@@ -390,9 +390,11 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 ├── .dockerignore                → Arquivos excluídos do contexto de build Docker.
 ├── .gitattributes               → Regras de EOL/encoding aplicadas aos arquivos do repositório.
 ├── .gitignore                   → Arquivos locais que não são versionados.
+├── .editorconfig                → Configuração de estilo de código (indentação 2 espaços, LF, UTF-8).
 ├── .github/
-│   └── workflows/ci.yml         → CI: sintaxe Bash/Zsh e instalação completa em Docker.
+│   └── workflows/ci.yml         → CI: lint (shellcheck), sintaxe Bash/Zsh e instalação em matriz Linux/macOS/Windows.
 ├── Dockerfile                   → Dockerfile para testes automatizados em ambiente isolado.
+├── Makefile                     → Targets de desenvolvimento (lint, test, install, ci, clean).
 ├── images/                      → Imagens usadas neste README.
 ├── LICENSE                      → Licença do projeto.
 ├── README.en.md                 → Este arquivo em Inglês.
@@ -416,6 +418,46 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 ### Windows Terminal
 
 ![Windows Terminal](images/windows-terminal.png)
+
+## ⚙️ Automação e Qualidade de Código
+
+### Makefile (desenvolvimento)
+
+Targets para mantenedores (`make <target>`):
+
+| Target      | Descrição                                           |
+| ----------- | --------------------------------------------------- |
+| `lint`      | Roda `shellcheck` em todos os scripts `.sh`         |
+| `test`      | Executa a suíte de testes no container              |
+| `install`   | Instalação fresh no container Docker                |
+| `ci`        | Pipeline completo: lint + build + install + test    |
+| `clean`     | Remove imagem Docker de teste e `Brewfile.lock.json` |
+
+> **Nota**: usuário final usa os comandos `dotfiles_*` (`dotfiles_update`, `dotfiles_help`, `dotfiles_doctor`, `dotfiles_uninstall`, `dotfiles_theme`, `dotfiles_reload`, `dotfiles_gclean`). O Makefile é para desenvolvimento ativo do repositório.
+
+### EditorConfig
+
+O arquivo [`.editorconfig`](.editorconfig) garante formatação consistente entre editores:
+- Indentação: 2 espaços
+- Fim de linha: LF
+- Encoding: UTF-8
+- Remove espaços em branco no final das linhas
+- Adiciona nova linha final nos arquivos
+
+### Shellcheck
+
+Todos os scripts `.sh` passam no `shellcheck` sem warnings. O lint roda:
+- Local: `make lint` (ou `docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck:stable scripts/*.sh`)
+- CI: job `lint` no GitHub Actions
+
+### CI em Matriz
+
+O pipeline (`.github/workflows/ci.yml`) executa em três plataformas:
+- **Linux** (`ubuntu-latest`): sintaxe + shellcheck + instalação completa via Docker + testes
+- **macOS** (`macos-latest`): sintaxe + shellcheck + instalação nativa (Homebrew)
+- **Windows** (`windows-latest`): instalação do Zsh via MSYS2 no Git Bash
+
+---
 
 ## ©️ Licença
 

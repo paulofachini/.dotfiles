@@ -20,6 +20,7 @@
 # Carrega funções utilitárias compartilhadas
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+# shellcheck source=scripts/utils.sh
 source "$SCRIPT_DIR/utils.sh"
 
 set -e
@@ -36,6 +37,7 @@ if [ -f "$P10K_FILE" ]; then
     cp "$P10K_FILE" "$_P10K_BACKUP"
     _HAD_P10K=1
 fi
+# shellcheck disable=SC2329  # chamado via trap EXIT
 cleanup() {
     if [ "$_HAD_P10K" = "1" ]; then
         cp "$_P10K_BACKUP" "$P10K_FILE"
@@ -58,15 +60,15 @@ check_symlinks() {
         target_full="$HOME/$target_path"
         source_full="$DOTFILES_DIR/$source_path"
         if [ ! -L "$target_full" ]; then
-            printf "❌ Symlink não encontrado: $target_full"; br
+            printf "❌ Symlink não encontrado: %s\n" "$target_full"
             exit 1
         fi
         # -ef compara inode/dispositivo (portátil em Linux e macOS)
         if [ ! "$target_full" -ef "$source_full" ]; then
-            printf "❌ Symlink incorreto: $target_full -> $(readlink "$target_full") (esperado: $source_full)"; br
+            printf "❌ Symlink incorreto: %s -> %s (esperado: %s)\n" "$target_full" "$(readlink "$target_full")" "$source_full"
             exit 1
         fi
-        printf "✅ Symlink OK: $target_full"; br
+        printf "✅ Symlink OK: %s\n" "$target_full"
     done < "$CONFIG_FILE"
 }
 
@@ -86,10 +88,10 @@ check_plugins() {
     plugins=("zsh-autosuggestions" "zsh-syntax-highlighting")
     for plugin in "${plugins[@]}"; do
         if [ ! -d "$ZSH_CUSTOM/plugins/$plugin" ]; then
-            printf "❌ Plugin não encontrado: $plugin"; br
+            printf "❌ Plugin não encontrado: %s\n" "$plugin"
             exit 1
         fi
-        printf "✅ Plugin OK: $plugin"; br
+        printf "✅ Plugin OK: %s\n" "$plugin"
     done
 }
 
@@ -98,7 +100,7 @@ check_p10k_file() {
     printf "🎨 Verificando arquivo .p10k.zsh..."; br
     local p10k_file="$DOTFILES_DIR/zsh/.p10k.zsh"
     if [ ! -f "$p10k_file" ]; then
-        printf "❌ Arquivo .p10k.zsh não encontrado!"; br
+        printf "❌ Arquivo .p10k.zsh não encontrado!\n"
         exit 1
     fi
     # Verifica se o conteúdo corresponde a algum dos temas conhecidos.
@@ -108,15 +110,15 @@ check_p10k_file() {
     for theme in .p10k-clean.zsh .p10k-darkest.zsh .p10k-rainbow.zsh; do
         if cmp -s "$DOTFILES_DIR/zsh/$theme" "$p10k_file"; then
             valid=1
-            printf "✅ .p10k.zsh corresponde ao tema: $theme"; br
+            printf "✅ .p10k.zsh corresponde ao tema: %s\n" "$theme"
             break
         fi
     done
     if [ $valid -eq 0 ]; then
         if [ -s "$p10k_file" ] && zsh -n "$p10k_file" 2>/dev/null; then
-            printf "✅ .p10k.zsh é um tema customizado válido (não corresponde aos pré-definidos)"; br
+            printf "✅ .p10k.zsh é um tema customizado válido (não corresponde aos pré-definidos)\n"
         else
-            printf "❌ .p10k.zsh não corresponde a nenhum tema conhecido e é inválido (vazio ou com erro de sintaxe)!"; br
+            printf "❌ .p10k.zsh não corresponde a nenhum tema conhecido e é inválido (vazio ou com erro de sintaxe)!\n"
             exit 1
         fi
     fi
@@ -148,9 +150,9 @@ test_theme_selection() {
         [ "$choice" = "2" ] && theme_file="$DOTFILES_DIR/zsh/.p10k-darkest.zsh"
         [ "$choice" = "3" ] && theme_file="$DOTFILES_DIR/zsh/.p10k-rainbow.zsh"
         if cmp -s "$theme_file" "$p10k_file"; then
-            printf "✅ Seleção de tema $choice OK"; br
+            printf "✅ Seleção de tema %s OK\n" "$choice"
         else
-            printf "❌ Seleção de tema $choice falhou!"; br
+            printf "❌ Seleção de tema %s falhou!\n" "$choice"
             exit 1
         fi
     done

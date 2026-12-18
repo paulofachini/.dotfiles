@@ -20,6 +20,7 @@
 # =====================================================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/utils.sh
 source "$SCRIPT_DIR/utils.sh"
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
@@ -176,12 +177,12 @@ fi
 if [ -f "$HOME/.zshenv.local" ]; then
     perms="$(stat -c '%a' "$HOME/.zshenv.local" 2>/dev/null || stat -f '%Lp' "$HOME/.zshenv.local" 2>/dev/null || echo '')"
     if [ "$perms" = "600" ]; then
-        ok "~/.zshenv.local com permissão 600"
+        ok "$HOME/.zshenv.local com permissão 600"
     else
-        warn "~/.zshenv.local com permissão '$perms' — recomenda-se 600 (chmod 600)"
+        warn "$HOME/.zshenv.local com permissão '$perms' — recomenda-se 600 (chmod 600)"
     fi
 else
-    info "~/.zshenv.local não existe (opcional; use .zshenv.local.example como modelo)"
+    info "$HOME/.zshenv.local não existe (opcional; use .zshenv.local.example como modelo)"
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
