@@ -11,7 +11,7 @@
 # Uso: ./restore.sh (chamado automaticamente pelo install.sh e dotupdate)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 2.1.0
+# Versão: 2.2.0
 # Licença: MIT
 # Dependências: zsh, scripts/utils.sh
 # =====================================================================================
@@ -28,6 +28,12 @@ CONFIG_FILE="$DOTFILES_DIR/os/${OS}/symlinks.conf"
 create_symlink() {
     local source_file=$1
     local target_file=$2
+
+    # Não cria links quebrados se o arquivo de origem não existir
+    if [ ! -e "$source_file" ]; then
+        printf "⚠️ Origem não encontrada, symlink ignorado: $source_file"; br
+        return 0
+    fi
 
     # Se o alvo existe, não é um symlink e é um arquivo regular, faça backup
     if [ -f "$target_file" ] && [ ! -L "$target_file" ]; then
@@ -56,7 +62,7 @@ if [ ! -f "$CONFIG_FILE" ]; then
 fi
 
 # Ler o arquivo de configuração e criar os links
-while read -r source_path target_path; do
+while read -r source_path target_path || [[ -n "$source_path" ]]; do
     # Normaliza CRLF quando o arquivo foi salvo com final de linha Windows.
     source_path="${source_path%$'\r'}"
     target_path="${target_path%$'\r'}"

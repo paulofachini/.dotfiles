@@ -54,7 +54,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/m
 O script de instalação fará o seguinte:
 
 - **Linux / WSL (Ubuntu)**:
-  instala dependências com `apt`, configura `locale` `pt_BR.UTF-8`, instala GitHub CLI e define o `zsh` como shell padrão.
+  instala dependências com `apt` (inclui `fastfetch`), configura `locale` `pt_BR.UTF-8`, instala GitHub CLI e define o `zsh` como shell padrão. Em outras distros, o script aborta com uma mensagem indicando o suporte restrito a Ubuntu/Debian.
 - **Windows (Git Bash)**:
   instala `zsh` automaticamente (requer execução como Administrador) e instala GitHub CLI.
 - **macOS**:
@@ -112,7 +112,7 @@ Para manter suas configurações atualizadas com as últimas mudanças do reposi
 dotfiles_update
 ```
 
-Este comando (um alias para a função `dotupdate()`) irá automaticamente baixar as novidades, recriar os symlinks e aplicar as configurações.
+Este comando (um alias para a função `dotupdate()`) irá automaticamente baixar as novidades, recriar os symlinks e aplicar as configurações. Se a atualização alterar arquivos de `scripts/`, o `install.sh` é executado em seguida para instalar eventuais dependências novas — use `DOTFILES_SKIP_DEPS=1 dotfiles_update` para pular essa etapa.
 
 O arquivo `zsh/.p10k.zsh` é preservado durante a atualização, então temas personalizados (inclusive os criados com `p10k configure`) não são sobrescritos.
 
@@ -180,6 +180,7 @@ A estrutura modular facilita a personalização. Você pode editar os seguintes 
 - **`zsh/languages.zsh`**: Configure as ferramentas para suas linguagens de programação.
 - **`.zshrc.local`**: configurações **privadas** apenas para shells interativos (aliases, funções). Para variáveis de ambiente e tokens disponíveis em toda invocação, use `~/.zshenv.local`.
 - **`os/linux/symlinks.conf`**: Arquivo de manifesto que define quais arquivos do repositório devem ser linkados para o seu `$HOME` no Linux/WSL.
+- **`os/linux/.wslconfig_*`**: configurações de memória/CPU do WSL2 — copiadas manualmente para o perfil do Windows (veja a seção abaixo).
 
 ### 🌐 Variáveis de ambiente em todas as invocações (`.zshenv`)
 
@@ -229,6 +230,19 @@ Você pode adicionar outros arquivos seguindo esse padrão. Comentários (linhas
 ```shell
 dotfiles_reload
 ```
+
+### ⚙️ Configurações do WSL (`.wslconfig`)
+
+Os arquivos `os/linux/.wslconfig_desktop` e `os/linux/.wslconfig_note` controlam memória, CPUs e swap do WSL2. Eles ficam **fora** do `$HOME` do WSL — o `.wslconfig` vive na pasta do usuário no Windows —, por isso não podem ser criados como symlinks pelo `restore.sh` e precisam ser copiados manualmente:
+
+```shell
+# Escolha a variante adequada à sua máquina
+cp ~/.dotfiles/os/linux/.wslconfig_desktop "/mnt/c/Users/$USER/.wslconfig"
+# ou
+cp ~/.dotfiles/os/linux/.wslconfig_note "/mnt/c/Users/$USER/.wslconfig"
+```
+
+Depois reinicie o WSL (`wsl --shutdown` no PowerShell) para aplicar as alterações. O `install.sh` exibe esse aviso automaticamente quando detecta WSL e não encontra `.wslconfig` no perfil do Windows.
 
 ### 🤖 Instruções para agentes de IA (OpenCode)
 

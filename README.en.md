@@ -54,7 +54,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/m
 The installation script will:
 
 - **Linux / WSL (Ubuntu)**:
-  installs dependencies using `apt`, configures `pt_BR.UTF-8` locale, installs GitHub CLI, and sets `zsh` as default shell.
+  installs dependencies using `apt` (including `fastfetch`), configures `pt_BR.UTF-8` locale, installs GitHub CLI, and sets `zsh` as default shell. On other distros, the script aborts with a message stating that support is limited to Ubuntu/Debian.
 - **Windows (Git Bash)**:
   installs `zsh` automatically (requires running as Administrator) and installs GitHub CLI.
 - **macOS**:
@@ -112,7 +112,7 @@ To keep your settings up to date with the latest changes from the repository, ju
 dotfiles_update
 ```
 
-This command (an alias for the `dotupdate()` function) will automatically pull updates, recreate symlinks, and apply the configuration.
+This command (an alias for the `dotupdate()` function) will automatically pull updates, recreate symlinks, and apply the configuration. If the update changes files under `scripts/`, `install.sh` runs afterwards to install any new dependencies — use `DOTFILES_SKIP_DEPS=1 dotfiles_update` to skip that step.
 
 The `zsh/.p10k.zsh` file is preserved during updates, so custom themes (including those created with `p10k configure`) are not overwritten.
 
@@ -180,6 +180,7 @@ The modular structure makes customization easy. You can edit the following files
 - **`zsh/languages.zsh`**: Configure tools for your programming languages.
 - **`.zshrc.local`**: **private** settings for interactive shells only (aliases, functions). For environment variables and tokens available in every invocation, use `~/.zshenv.local`.
 - **`os/linux/symlinks.conf`**: Manifest file that defines which repository files should be linked to your `$HOME` on Linux/WSL.
+- **`os/linux/.wslconfig_*`**: WSL2 memory/CPU settings — copied manually to the Windows profile (see the section below).
 
 ### 🌐 Environment variables in every invocation (`.zshenv`)
 
@@ -229,6 +230,19 @@ You can add other files following this pattern. Comments (lines starting with `#
 ```shell
 dotfiles_reload
 ```
+
+### ⚙️ WSL settings (`.wslconfig`)
+
+The files `os/linux/.wslconfig_desktop` and `os/linux/.wslconfig_note` control WSL2 memory, CPUs and swap. They live **outside** the WSL `$HOME` — `.wslconfig` belongs to the Windows user profile —, so they cannot be created as symlinks by `restore.sh` and must be copied manually:
+
+```shell
+# Pick the variant that fits your machine
+cp ~/.dotfiles/os/linux/.wslconfig_desktop "/mnt/c/Users/$USER/.wslconfig"
+# or
+cp ~/.dotfiles/os/linux/.wslconfig_note "/mnt/c/Users/$USER/.wslconfig"
+```
+
+Then restart WSL (`wsl --shutdown` in PowerShell) to apply the changes. `install.sh` shows this hint automatically when it detects WSL and no `.wslconfig` exists in the Windows profile.
 
 ### 🤖 Instructions for AI agents (OpenCode)
 

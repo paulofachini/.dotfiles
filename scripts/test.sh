@@ -7,11 +7,12 @@
 # - Teste de carregamento do Zsh sem erros
 # - Validação da presença de plugins instalados
 # - Relatórios detalhados de sucesso/falha
+# - Aceita temas customizados do Powerlevel10k (arquivos válidos)
 #
 # Uso: ./test.sh (executado automaticamente pelo Docker)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 2.1.0
+# Versão: 2.2.0
 # Licença: MIT
 # Dependências: zsh, git, scripts/utils.sh
 # =====================================================================================
@@ -50,7 +51,7 @@ printf "🧪 Iniciando testes dos .dotfiles..."; br
 # Função para verificar symlinks
 check_symlinks() {
     printf "🔗 Verificando symlinks..."; br
-    while read -r source_path target_path; do
+    while read -r source_path target_path || [[ -n "$source_path" ]]; do
         source_path="${source_path%$'\r'}"
         target_path="${target_path%$'\r'}"
         [[ -z "$source_path" || "$source_path" == \#* ]] && continue
@@ -100,7 +101,9 @@ check_p10k_file() {
         printf "❌ Arquivo .p10k.zsh não encontrado!"; br
         exit 1
     fi
-    # Verifica se o conteúdo corresponde a algum dos temas
+    # Verifica se o conteúdo corresponde a algum dos temas conhecidos.
+    # Temas customizados (gerados com `p10k configure`) são aceitos desde que
+    # sejam um arquivo de configuração válido do Powerlevel10k.
     local valid=0
     for theme in .p10k-clean.zsh .p10k-darkest.zsh .p10k-rainbow.zsh; do
         if cmp -s "$DOTFILES_DIR/zsh/$theme" "$p10k_file"; then
@@ -110,8 +113,12 @@ check_p10k_file() {
         fi
     done
     if [ $valid -eq 0 ]; then
-        printf "❌ .p10k.zsh não corresponde a nenhum tema conhecido!"; br
-        exit 1
+        if [ -s "$p10k_file" ] && zsh -n "$p10k_file" 2>/dev/null; then
+            printf "✅ .p10k.zsh é um tema customizado válido (não corresponde aos pré-definidos)"; br
+        else
+            printf "❌ .p10k.zsh não corresponde a nenhum tema conhecido e é inválido (vazio ou com erro de sintaxe)!"; br
+            exit 1
+        fi
     fi
 }
 

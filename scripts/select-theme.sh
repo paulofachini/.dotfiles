@@ -11,10 +11,12 @@
 # Uso: ./select-theme.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.1.0
+# Versão: 1.1.1
 # Licença: MIT
 # Dependências: bash
 # =====================================================================================
+
+set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -50,7 +52,10 @@ set_theme() {
       ;;
   esac
 
-  cp "$ZSH_DIR/$theme_file" "$ZSH_DIR/.p10k.zsh"
+  if ! cp "$ZSH_DIR/$theme_file" "$ZSH_DIR/.p10k.zsh"; then
+    printf "❌ Não foi possível aplicar o tema: %s\n" "$ZSH_DIR/$theme_file" >&2
+    return 1
+  fi
   br
   printf "${BOLD}${BLUE}🎨 Tema selecionado:${RESET} ${BOLD}$theme_name${RESET}\n"
 }

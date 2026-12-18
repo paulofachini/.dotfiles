@@ -11,7 +11,7 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.2.0
+# Versão: 1.2.2
 # Licença: MIT
 # =====================================================================================
 
@@ -50,7 +50,7 @@ setopt COMPLETE_IN_WORD     # Autocomplete dentro de palavras
 # =====================================================================================
 # 🧠 Histórico
 # =====================================================================================
-HISTFILE=~/.zsh_history
+HISTFILE="$HOME/.zsh_history"
 HISTSIZE=5000
 SAVEHIST=5000
 
@@ -61,3 +61,6 @@ SAVEHIST=5000
 # aqui ficam apenas os estilos de completação.
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+
+# Sinaliza que o setup foi carregado (verificação de ordem no .zshrc)
+typeset -g DOTFILES_SETUP_LOADED=1

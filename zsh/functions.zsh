@@ -9,7 +9,7 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.5.0
+# Versão: 1.7.0
 # Licença: MIT
 # =====================================================================================
 
@@ -57,6 +57,8 @@ dothelp() {
 # Exemplo: dotupdate develop (atualiza usando a branch develop)
 # Descrição: Atualiza o repositório dos .dotfiles, aplica as alterações
 # e restaura as configurações personalizadas.
+# Se a atualização alterar scripts/, o install.sh é executado para manter as
+# dependências sincronizadas (desative com DOTFILES_SKIP_DEPS=1).
 # Esta função também atualiza o tema do Powerlevel10k e executa o script de
 # restauração restore.sh.
 # Ela é útil para manter o ambiente de desenvolvimento sempre atualizado com as últimas
@@ -65,12 +67,17 @@ dothelp() {
 # =====================================================================================
 dotupdate() {
     local target_branch="${1:-main}"
+    local prev_head=""
 
     echo "📦 Atualizando o repositório dos .dotfiles..."
     echo "🌿 Branch alvo: $target_branch"
     
     # Entrar no diretório do .dotfiles
     cd "$DOTFILES_DIR" || { echo "❌ Diretório $DOTFILES_DIR não encontrado"; return 1; }
+
+    # Guarda o HEAD atual para detectar depois se a atualização mudou
+    # os scripts de instalação (e, portanto, as dependências necessárias).
+    prev_head="$(git rev-parse HEAD 2>/dev/null || true)"
 
     # Buscar alterações do remoto
     git fetch origin || { echo "❌ Falha ao buscar alterações do remoto"; cd "$HOME"; return 1; }
@@ -93,16 +100,37 @@ dotupdate() {
     git reset --hard "origin/$target_branch" || { echo "❌ Falha ao sincronizar $target_branch com origin/$target_branch"; cd "$HOME"; return 1; }
     # -fd (sem -x): preserva arquivos ignorados gerados localmente, como zsh/.p10k.zsh
     git clean -fd || { echo "❌ Falha ao limpar arquivos não rastreados"; cd "$HOME"; return 1; }
+
+    # Sincroniza dependências quando a atualização alterou os scripts de instalação.
+    # Desative com DOTFILES_SKIP_DEPS=1 se preferir atualizar só os arquivos.
+    if [ -n "$prev_head" ] && ! git diff --quiet "$prev_head" HEAD -- scripts/ 2>/dev/null; then
+        if [ "${DOTFILES_SKIP_DEPS:-0}" = "1" ]; then
+            echo "⏭️ Scripts de instalação alterados, mas DOTFILES_SKIP_DEPS=1 — pulando dependências."
+        else
+            echo "📦 Scripts de instalação alterados — verificando dependências..."
+            if ! bash "$DOTFILES_DIR/scripts/install.sh"; then
+                echo "⚠️ Não foi possível atualizar as dependências automaticamente."
+                echo "   Execute manualmente: bash ~/.dotfiles/scripts/install.sh"
+            fi
+        fi
+    fi
+
     cd "$HOME"
 
     # Só recria o tema padrão se ainda não existir; preserva temas customizados
     if [ ! -f "$DOTFILES_DIR/zsh/.p10k.zsh" ]; then
-        themeupdate
+        if ! themeupdate; then
+            echo "❌ Falha ao aplicar o tema padrão."
+            return 1
+        fi
     fi
 
     # Restaurar symlinks e configurações
     echo "🔄 Aplicando as configurações com script de restauração restore.sh..."
-    "$DOTFILES_DIR/scripts/restore.sh"
+    if ! "$DOTFILES_DIR/scripts/restore.sh"; then
+        echo "❌ Falha ao restaurar os symlinks."
+        return 1
+    fi
     echo "🎉 .dotfiles atualizados com sucesso!"
 
     # Banner de boas-vindas
@@ -125,7 +153,11 @@ themeupdate() {
     cd "$DOTFILES_DIR" || { echo "❌ Diretório $DOTFILES_DIR não encontrado"; return 1; }
 
     # Seleciona o tema do Powerlevel10k
-    "$DOTFILES_DIR/scripts/select-theme.sh"
+    if ! "$DOTFILES_DIR/scripts/select-theme.sh"; then
+        echo "❌ Falha ao atualizar o tema do Powerlevel10k."
+        cd "$HOME" || true
+        return 1
+    fi
 
     cd "$HOME" || return 1
     echo "🎨 Tema do Powerlevel10k atualizado com sucesso!"
@@ -205,6 +237,12 @@ extract() {
 # Dependências: gh (GitHub CLI)
 # =====================================================================================
 ghtoken() {
+    if ! command -v gh >/dev/null 2>&1; then
+        echo "❌ GitHub CLI (gh) não encontrado. Instale-o antes de configurar o token."
+        echo ""
+        return 1
+    fi
+
     echo ""
     echo "🐙 Configuração do GitHub CLI"
     echo ""
@@ -267,8 +305,11 @@ EOF
 
     # Atualizar ou adicionar o token
     if grep -q "export GH_TOKEN=" "$zshenv_local"; then
-        # Token já existe, atualizar
-        sed -i.bak "s|export GH_TOKEN=.*|export GH_TOKEN=\"$token\"|g" "$zshenv_local"
+        # Token já existe, atualizar (escapa caracteres especiais do sed)
+        local escaped_token="${token//\\/\\\\}"
+        escaped_token="${escaped_token//&/\\&}"
+        escaped_token="${escaped_token//|/\\|}"
+        sed -i.bak "s|export GH_TOKEN=.*|export GH_TOKEN=\"$escaped_token\"|g" "$zshenv_local"
         rm -f "$zshenv_local.bak"
     else
         # Token não existe, adicionar

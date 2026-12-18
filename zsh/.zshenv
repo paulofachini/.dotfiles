@@ -9,8 +9,8 @@
 # Configurações específicas da máquina vão em ~/.zshenv.local (não versionado).
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Dezembro 2026
-# Versão: 1.0.0
+# Data: Dezembro 2026 | Atualizado: Dezembro 2026
+# Versão: 1.0.1
 # Licença: MIT
 # =====================================================================================
 

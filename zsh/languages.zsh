@@ -10,7 +10,7 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.2.0
+# Versão: 1.3.0
 # Licença: MIT
 # =====================================================================================
 
@@ -35,7 +35,11 @@ case "$(_detect_os)" in
     fi
 
     ;;
-  linux)
+esac
+
+# Gerenciadores de linguagens (Linux e macOS)
+case "$(_detect_os)" in
+  linux|macos)
 
     # ======================================================================
     # 🟩 NVM (Node Version Manager)

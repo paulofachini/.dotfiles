@@ -13,10 +13,10 @@
 # Uso: ./install.sh ou bash -c "$(curl -fsSL URL)"
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.4.0
+# Versão: 3.5.0
 # Licença: MIT
 # Dependências: bash, zsh, curl, git, sudo
-# Plataformas: Linux/WSL | Windows/Git Bash | macOS
+# Plataformas: Linux/WSL (Ubuntu/Debian) | Windows/Git Bash | macOS
 # =====================================================================================
 
 set -e # Encerra o script se um comando falhar
@@ -48,7 +48,7 @@ OS=$(detect_os)
 # Auto-detecta o branch a partir do clone local quando DOTFILES_REF não foi fornecido.
 # Útil quando o script é executado diretamente de um clone (bash scripts/install.sh)
 # em vez de via curl pipe — elimina a dependência de export DOTFILES_REF= no shell.
-if [[ -z "$DOTFILES_REF" && -d "$SCRIPT_DIR/../.git" ]]; then
+if [[ -z "$DOTFILES_REF" && -n "${BASH_SOURCE[0]}" && -e "$SCRIPT_DIR/../.git" ]]; then
   _detected_ref=$(cd "$SCRIPT_DIR/.." && git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
   if [[ -n "$_detected_ref" && "$_detected_ref" != "HEAD" ]]; then
     DOTFILES_REF="$_detected_ref"
@@ -66,14 +66,28 @@ printf "📦 Verificando e instalando dependências..."; br
 case "$OS" in
   linux)
     printf "🐧 Detectado sistema Linux (Ubuntu/Debian)."; br
+
+    # O instalador cobre apenas Ubuntu/Debian (apt). Outras distros (Fedora, Arch,
+    # openSUSE) não são suportadas por enquanto — falhar aqui com uma mensagem
+    # clara evita o erro obscuro de "apt-get: comando não encontrado".
+    if ! command_exists apt-get; then
+      error "Este instalador suporta apenas Ubuntu/Debian (apt). Instale manualmente: git, zsh, curl, wget, unzip, tree, build-essential, ca-certificates e locales."
+    fi
+
     sudo apt-get update -y
-    sudo apt-get install -y git zsh curl wget unzip tree screenfetch build-essential ca-certificates locales
+    sudo apt-get install -y git zsh curl wget unzip tree build-essential ca-certificates locales
+    # fastfetch é o sucessor do screenfetch (abandonado); as caídas cobrem
+    # versões do Ubuntu onde ele ainda não está nos repositórios.
+    sudo apt-get install -y fastfetch || sudo apt-get install -y neofetch || sudo apt-get install -y screenfetch || \
+      printf "⚠️ Nenhum utilitário de info (fastfetch/neofetch/screenfetch) disponível. Pulando."; br
     sudo update-ca-certificates
 
     # Instalar GitHub CLI (apt ou repositório oficial como fallback)
     if ! command_exists gh; then
       printf "🐙 Instalando GitHub CLI..."; br
-      if ! sudo apt-get install -y gh; then
+      if sudo apt-get install -y gh; then
+        printf "✅ GitHub CLI instalado com sucesso."; br
+      else
         printf "⚠️ Pacote gh indisponível nos repositórios padrão. Usando repositório oficial..."; br
         _gh_keyring="$(mktemp)"
         if curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o "$_gh_keyring" \
@@ -85,12 +99,12 @@ case "$OS" in
           sudo apt-get install -y gh || true
         fi
         rm -f "$_gh_keyring"
-      fi
-      if command_exists gh; then
-        printf "✅ GitHub CLI instalado com sucesso."; br
-      else
-        printf "⚠️ Não foi possível instalar o GitHub CLI automaticamente."; br
-        printf "   Instale manualmente: https://github.com/cli/cli#installation"; br
+        if command_exists gh; then
+          printf "✅ GitHub CLI instalado com sucesso."; br
+        else
+          printf "⚠️ Não foi possível instalar o GitHub CLI automaticamente."; br
+          printf "   Instale manualmente: https://github.com/cli/cli#installation"; br
+        fi
       fi
     else
       printf "✅ GitHub CLI já está instalado."; br
@@ -251,7 +265,8 @@ case "$OS" in
     # Instalar GitHub CLI no Windows
     if ! command_exists gh; then
       printf "🐙 Instalando GitHub CLI no Windows..."; br
-      if winget install --id GitHub.cli >/dev/null 2>&1; then
+      # --silent e os acordos evitam travar em prompts interativos do winget.
+      if winget install --id GitHub.cli --silent --accept-source-agreements --accept-package-agreements >/dev/null 2>&1; then
         printf "✅ GitHub CLI instalado com sucesso."; br
       else
         printf "⚠️ GitHub CLI não pode ser instalado automaticamente."; br
@@ -295,7 +310,7 @@ fi
 # Definir Zsh como shell padrão
 if [[ "$OS" == "linux" ]]; then
     # No Linux, usa chsh para definir o shell padrão via PAM
-    mensagem_zsh="셸 Zsh definido como shell padrão."
+    mensagem_zsh="🐚 Zsh definido como shell padrão."
     if [ "$SHELL" != "/usr/bin/zsh" ]; then
         if sudo chsh -s "$(which zsh)" "$USER"; then
             printf "$mensagem_zsh"; br
@@ -410,6 +425,24 @@ fi
 
 # Banner de boas-vindas e instalação concluída!
 "$DOTFILES_DIR/scripts/banner.sh"
+
+# Orientação para WSL: .wslconfig pertence ao perfil do Windows, não ao $HOME do WSL,
+# por isso não pode ser um symlink gerenciado pelo restore.sh.
+# Checagens extras evitam falso positivo: container Docker no host WSL também tem
+# "microsoft" em /proc/version, mas não tem /mnt/c nem usuário do Windows.
+if [[ "$OS" == "linux" ]] && grep -qi microsoft /proc/version 2>/dev/null \
+  && [[ -d /mnt/c ]] && [[ ! -f /.dockerenv && "${DOCKER_CONTAINER:-}" != "true" ]]; then
+  _wsl_profile="$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r' || true)"
+  if [[ -z "$_wsl_profile" ]]; then
+    _wsl_profile="/mnt/c/Users/$USER"
+  fi
+  if [[ -n "$_wsl_profile" && -d "$_wsl_profile" && ! -f "$_wsl_profile/.wslconfig" ]]; then
+    br
+    printf "⚙️ Para ajustar memória/CPU do WSL2, copie um dos arquivos para o seu perfil do Windows:"; br
+    printf "   cp ~/.dotfiles/os/linux/.wslconfig_desktop \"${_wsl_profile}/.wslconfig\""; br
+    printf "   (alternativas: .wslconfig_desktop | .wslconfig_note — veja a seção de estrutura do README)"; br
+  fi
+fi
 
 # Orientação final para criar perfil ZSH com Git Bash no Windows Terminal
 if [[ "$OS" == "windows" ]]; then

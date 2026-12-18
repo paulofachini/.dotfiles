@@ -7,11 +7,11 @@
 # - Usado pelos scripts de teste para validação
 #
 # Uso: docker build -t dotfiles-test .
-#      docker run --rm dotfiles-test ./scripts/test.sh
+#      docker run --rm dotfiles-test
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025
-# Versão: 1.0.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.0.1
 # Licença: MIT
 # =====================================================================================
 

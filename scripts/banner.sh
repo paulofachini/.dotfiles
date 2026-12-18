@@ -9,8 +9,8 @@
 #
 # Uso: ./banner.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Outubro 2025
-# Versão: 1.0.0
+# Data: Outubro 2025 | Atualizado: Dezembro 2026
+# Versão: 1.1.0
 # Licença: MIT
 # Dependências: bash, zsh
 # =====================================================================================
@@ -110,11 +110,11 @@ ascii_art=(
 
 print_text() {
   printfrg_bold "...está configurado e pronto para uso! 🎉"; br 2
-  printf "Antes de começar, dê uma olhada nos diretórios e arquivos ${AMARELO}zsh${RESET}, ${AMARELO}git${RESET} e ${AMARELO}wsl${RESET}"; br
+  printf "Antes de começar, dê uma olhada nos diretórios e arquivos ${AMARELO}zsh${RESET}, ${AMARELO}git${RESET} e ${AMARELO}os${RESET}"; br
   printf "neles você pode ajustar aliases, plugins, variáveis de ambiente, entre outros"; br
   printf "e para obter ajuda sobre os comandos, execute: ${VERDE}dotfiles_help${RESET}"; br 2
   printf "${BOLD}Links úteis:${RESET}"; br
-  printf "  • 📚 Repositório: ${AZUL}https://github.com/paulofachini/dotfiles${RESET}"; br
+  printf "  • 📚 Repositório: ${AZUL}https://github.com/paulofachini/.dotfiles${RESET}"; br
   printf "  • 🐙 GitHub: ${AZUL}https://github.com/paulofachini${RESET}"; br
   printf "  • 💻 Site: ${AZUL}https://paulofachini.dev.br${RESET}"; br 2
   printfrg "🌈✨ Aproveite o seu terminal!"; br 2

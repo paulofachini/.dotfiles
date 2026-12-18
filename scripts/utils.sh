@@ -9,8 +9,8 @@
 #
 # Uso: source scripts/utils.sh (chamado pelos outros scripts)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
-# Data: Maio 2026 | Atualizado: Agosto 2026
-# Versão: 1.1.0
+# Data: Maio 2026 | Atualizado: Dezembro 2026
+# Versão: 1.2.0
 # Licença: MIT
 # =====================================================================================
 
@@ -30,7 +30,7 @@ detect_os() {
 
 # Retorna true se estiver rodando dentro do WSL
 is_wsl() {
-    grep -qi microsoft /proc/version 2>/dev/null
+    [[ -n "$WSL_DISTRO_NAME" ]] || grep -qi microsoft /proc/version 2>/dev/null
 }
 
 # Retorna true se estiver rodando dentro do Git Bash (Windows)
@@ -40,7 +40,7 @@ is_git_bash() {
 
 # Retorna true se estiver rodando dentro de um container Docker
 is_docker() {
-    [[ -n "$DOCKER_CONTAINER" ]] || grep -q "docker\|containerd" /proc/1/cgroup 2>/dev/null
+    [[ -n "$DOCKER_CONTAINER" ]] || [[ -f /.dockerenv ]] || grep -qE '(docker|containerd|kubepods)' /proc/1/cgroup 2>/dev/null
 }
 
 # =====================================================================================

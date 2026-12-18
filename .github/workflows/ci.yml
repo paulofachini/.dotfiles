@@ -4,10 +4,10 @@
 # Valida a sintaxe dos scripts Bash/Zsh e executa a instalação completa em um
 # container Linux isolado, usando o Dockerfile do repositório.
 #
-# Uso: executado automaticamente em push e pull request para as branches alvo.
+# Uso: executado automaticamente em push para main e em pull request para main.
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.0.0
+# Versão: 1.2.0
 # Licença: MIT
 # =====================================================================================
 
@@ -15,7 +15,7 @@ name: 🧪 CI
 
 on:
   push:
-    branches: [main, "feature/**", "fix/**"]
+    branches: [main]
   pull_request:
     branches: [main]
 
