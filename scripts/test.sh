@@ -25,8 +25,8 @@ source "$SCRIPT_DIR/utils.sh"
 
 set -e
 
-OS=$(detect_os)
-CONFIG_FILE="$DOTFILES_DIR/os/${OS}/symlinks.conf"
+# Usa o manifesto comum (idêntico para Linux, macOS e Windows)
+CONFIG_FILE="$DOTFILES_DIR/os/common/symlinks.conf"
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 P10K_FILE="$DOTFILES_DIR/zsh/.p10k.zsh"
 

@@ -22,8 +22,8 @@ DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 # shellcheck source=scripts/utils.sh
 source "$SCRIPT_DIR/utils.sh"
 
-OS=$(detect_os)
-CONFIG_FILE="$DOTFILES_DIR/os/${OS}/symlinks.conf"
+# Usa o manifesto comum (idêntico para Linux, macOS e Windows)
+CONFIG_FILE="$DOTFILES_DIR/os/common/symlinks.conf"
 
 # Função para criar symlinks e fazer backup de arquivos existentes
 create_symlink() {

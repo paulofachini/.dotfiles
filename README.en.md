@@ -351,16 +351,15 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 │   ├── .gitconfig               → Git settings (e.g., username, email, aliases).
 │   └── .gitconfig.local.example → Template for local Git settings (not versioned).
 ├── os/
+│   ├── common/                  → Configurations common to all platforms.
+│   │   └── symlinks.conf        → Shared symlinks (Linux/macOS/Windows).
 │   ├── linux/                   → Linux/WSL-specific configurations.
 │   │   ├── .wslconfig_desktop   → WSL Desktop settings.
 │   │   ├── .wslconfig_note      → WSL Notebook settings.
-│   │   ├── Aptfile              → apt package manifest for Ubuntu/Debian.
-│   │   └── symlinks.conf        → Symlinks for Linux/WSL.
+│   │   └── Aptfile              → apt package manifest for Ubuntu/Debian.
 │   ├── windows/                 → Windows-specific configurations (Git Bash).
-│   │   └── symlinks.conf        → Symlinks for Windows.
 │   └── macos/                   → macOS-specific configurations.
-│       ├── Brewfile             → Homebrew package manifest, used by install.sh.
-│       └── symlinks.conf        → Symlinks for macOS.
+│       └── Brewfile             → Homebrew package manifest, used by install.sh.
 ├── scripts/
 │   ├── banner.sh                → Shows a custom welcome message.
 │   ├── dotdoctor.sh             → Environment diagnostic (read-only).

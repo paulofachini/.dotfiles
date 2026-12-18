@@ -6,7 +6,7 @@
 # - Plataforma (Linux/macOS/Windows, WSL, Docker)
 # - Ferramentas essenciais e GitHub CLI autenticado
 # - Oh My Zsh, Powerlevel10k e tema do Powerlevel10k
-# - Symlinks do $HOME conferindo com os/<plataforma>/symlinks.conf
+# - Symlinks do $HOME conferindo com os/common/symlinks.conf
 # - Shell padrão, locale pt_BR, configuração do Git e permissões locais
 #
 # Não altera nada no sistema: é somente leitura.
@@ -25,7 +25,8 @@ source "$SCRIPT_DIR/utils.sh"
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 OS=$(detect_os)
-CONFIG_FILE="$DOTFILES_DIR/os/${OS}/symlinks.conf"
+# Usa o manifesto comum (idêntico para Linux, macOS e Windows)
+CONFIG_FILE="$DOTFILES_DIR/os/common/symlinks.conf"
 
 TOTAL_OK=0
 TOTAL_WARN=0
