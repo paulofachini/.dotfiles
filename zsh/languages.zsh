@@ -28,11 +28,18 @@ case "$(_detect_os)" in
   macos)
 
     # ======================================================================
-    # 🍎 macOS - Python 3.10 (Homebrew)
+    # 🍎 macOS - Python 3.12 (Homebrew)
     # ======================================================================
-    if [ -d "/opt/homebrew/opt/python@3.10/libexec/bin" ]; then
-      path=("/opt/homebrew/opt/python@3.10/libexec/bin" $path)
+    if [ -d "/opt/homebrew/opt/python@3.12/libexec/bin" ]; then
+      path=("/opt/homebrew/opt/python@3.12/libexec/bin" $path)
     fi
+
+    # ======================================================================
+    # 🟩 NVM via Homebrew (macOS)
+    # ======================================================================
+    export NVM_DIR="$HOME/.nvm"
+    [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"
+    [ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"
 
     ;;
 esac

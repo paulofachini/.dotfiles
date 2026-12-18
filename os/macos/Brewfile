@@ -21,7 +21,9 @@ brew "gh"
 
 # Desenvolvimento
 brew "scrcpy"
-brew "python@3.10"
+brew "python@3.12"
+brew "nvm"
+brew "git-lfs"
 
 # Docker via Colima (substitui o Docker Desktop)
 brew "colima"

@@ -295,6 +295,19 @@ case "$OS" in
     else
       printf "✅ GitHub CLI já está instalado."; br
     fi
+
+    # Instalar Git LFS no Windows
+    if ! command_exists git-lfs; then
+      printf "📦 Instalando Git LFS no Windows..."; br
+      if winget install --id GitHub.GitLFS --silent --accept-source-agreements --accept-package-agreements >/dev/null 2>&1; then
+        printf "✅ Git LFS instalado com sucesso."; br
+      else
+        printf "⚠️ Git LFS não pode ser instalado automaticamente."; br
+        printf "   Instale manualmente: https://git-lfs.github.com/"; br
+      fi
+    else
+      printf "✅ Git LFS já está instalado."; br
+    fi
     ;;
   *)
     error "Sistema operacional não suportado: $(uname -s)"

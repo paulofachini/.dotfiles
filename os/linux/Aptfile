@@ -24,3 +24,4 @@ tree
 build-essential
 ca-certificates
 locales
+git-lfs
