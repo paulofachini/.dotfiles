@@ -12,16 +12,18 @@
 # Uso: ./test.sh (executado automaticamente pelo Docker)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 2.2.0
+# Versão: 2.3.0
 # Licença: MIT
 # Dependências: zsh, git, scripts/utils.sh
 # =====================================================================================
 
 # Carrega funções utilitárias compartilhadas
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 # shellcheck source=scripts/utils.sh
 source "$SCRIPT_DIR/utils.sh"
+
+# DOTFILES_DIR usa o mesmo padrão do install.sh: $HOME/.dotfiles (ou override via env)
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 
 set -e
 

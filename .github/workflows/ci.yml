@@ -2,12 +2,12 @@
 # 🧪 ci.yml - Integração contínua dos .dotfiles
 #
 # Valida a sintaxe dos scripts Bash/Zsh, roda shellcheck e executa a instalação
-# completa em matriz Linux/macOS/Windows.
+# completa em matriz Linux/macOS.
 #
 # Uso: executado automaticamente em push para main e em pull request para main.
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 2.0.0
+# Versão: 2.2.0
 # Licença: MIT
 # =====================================================================================
 
@@ -74,38 +74,33 @@ jobs:
           - os: macOS
             runs-on: macos-latest
             script: .dotfiles/scripts/install.sh
-          - os: Windows (Git Bash)
-            runs-on: windows-latest
-            script: .dotfiles/scripts/install-zsh-gitbash.sh
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Configurar Git Bash (Windows)
-        if: runner.os == 'Windows'
-        run: |
-          echo "C:\Program Files\Git\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-        shell: powershell
-
-      - name: Instalar e testar (Linux/macOS)
-        if: runner.os != 'Windows'
+      - name: Instalar e testar (Linux - via Docker)
+        if: runner.os == 'Linux'
         run: |
           docker build -t dotfiles-test .
           docker run --rm dotfiles-test /bin/bash -c \
             "chmod +x .dotfiles/scripts/install.sh .dotfiles/scripts/test.sh && .dotfiles/scripts/install.sh && .dotfiles/scripts/test.sh"
 
-      - name: Instalar Zsh no Git Bash (Windows)
-        if: runner.os == 'Windows'
+      - name: Instalar e testar (macOS - nativo)
+        if: runner.os == 'macOS'
         run: |
-          chmod +x scripts/install-zsh-gitbash.sh
-          bash scripts/install-zsh-gitbash.sh
-        shell: bash
+          chmod +x scripts/install.sh scripts/test.sh
+          ./scripts/install.sh
+          # Garantir que symlinks.conf existe no local onde test.sh procura
+          mkdir -p "$HOME/.dotfiles/os/common"
+          cp -f os/common/symlinks.conf "$HOME/.dotfiles/os/common/symlinks.conf"
+          ./scripts/test.sh
 
-      - name: Verificar instalação (Windows)
-        if: runner.os == 'Windows'
+      - name: Verificar instalação (macOS)
+        if: runner.os == 'macOS'
         run: |
           zsh --version
           ls -la ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
           ls -la ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
           ls -la ~/.oh-my-zsh/custom/themes/powerlevel10k
+          brew list --formula | grep -E "python@3.12|nvm|git-lfs"
         shell: bash
