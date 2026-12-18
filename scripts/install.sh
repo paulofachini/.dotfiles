@@ -13,9 +13,9 @@
 # Uso: ./install.sh ou bash -c "$(curl -fsSL URL)"
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.5.0
+# Versão: 3.6.0
 # Licença: MIT
-# Dependências: bash, zsh, curl, git, sudo
+# Dependências: bash, curl, git | Linux: sudo (apt-get) | Windows: Git Bash (tar, powershell.exe), winget opcional
 # Plataformas: Linux/WSL (Ubuntu/Debian) | Windows/Git Bash | macOS
 # =====================================================================================
 
@@ -58,6 +58,38 @@ fi
 # Ref padrão para operações de clone/update do repositório de dotfiles.
 DOTFILES_REF_EFFECTIVE="${DOTFILES_REF:-main}"
 
+# Prioridade de resolução de arquivos auxiliares (usado por fetch_repo_file):
+# 1) DOTFILES_RAW_BASE explícito (URL completa)
+# 2) DOTFILES_REF_EFFECTIVE (= DOTFILES_REF se fornecido, senão "main")
+#    Usa _EFFECTIVE (não $DOTFILES_REF direto) para garantir valor mesmo quando
+#    a variável não é propagada via env inline em alguns shells (ex: MSYS2 zsh).
+CANDIDATE_BASES=()
+if [[ -n "${DOTFILES_RAW_BASE:-}" ]]; then
+  CANDIDATE_BASES+=("$DOTFILES_RAW_BASE")
+else
+  CANDIDATE_BASES+=("https://raw.githubusercontent.com/paulofachini/.dotfiles/$DOTFILES_REF_EFFECTIVE")
+fi
+
+# Obtém um arquivo auxiliar do repositório e imprime o caminho local:
+# usa a cópia do clone (execução a partir do repositório) ou baixa do raw
+# (execução via curl pipe). Retorna 1 se nenhuma origem funcionar.
+fetch_repo_file() {
+  local relpath="$1" dest base
+  if [[ -f "$SCRIPT_DIR/../$relpath" ]]; then
+    printf '%s\n' "$SCRIPT_DIR/../$relpath"
+    return 0
+  fi
+  dest="$(mktemp)"
+  for base in "${CANDIDATE_BASES[@]}"; do
+    if curl -fsSL "$base/$relpath" -o "$dest"; then
+      printf '%s\n' "$dest"
+      return 0
+    fi
+  done
+  rm -f "$dest"
+  return 1
+}
+
 # Diretório de instalação dos dotfiles (permite override para testes)
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 
@@ -75,7 +107,21 @@ case "$OS" in
     fi
 
     sudo apt-get update -y
-    sudo apt-get install -y git zsh curl wget unzip tree build-essential ca-certificates locales
+
+    # Pacotes essenciais vêm do manifesto os/linux/Aptfile (cópia local
+    # ou baixada do raw). fastfetch e gh ficam fora: têm fallback próprio abaixo.
+    PACKAGES_FILE="$(fetch_repo_file "os/linux/Aptfile")" || \
+      error "Não foi possível obter os/linux/Aptfile (clone local ou raw do repositório)."
+    APT_PKGS=()
+    while IFS= read -r pkg || [ -n "$pkg" ]; do
+      pkg="${pkg%$'\r'}"
+      case "$pkg" in ''|'#'*) continue ;; esac
+      APT_PKGS+=("$pkg")
+    done < "$PACKAGES_FILE"
+    if [ "${#APT_PKGS[@]}" -eq 0 ]; then
+      error "Manifesto os/linux/Aptfile sem pacotes válidos."
+    fi
+    sudo apt-get install -y "${APT_PKGS[@]}"
     # fastfetch é o sucessor do screenfetch (abandonado); as caídas cobrem
     # versões do Ubuntu onde ele ainda não está nos repositórios.
     sudo apt-get install -y fastfetch || sudo apt-get install -y neofetch || sudo apt-get install -y screenfetch || \
@@ -145,18 +191,15 @@ case "$OS" in
       fi
     fi
 
-    # 2. Instalar pacotes necessários (se não existirem)
+    # 2. Instalar pacotes e casks do Brewfile (idempotente via brew bundle)
     printf "📦 Verificando e instalando dependências..."; br
-    PKGS_TO_INSTALL=()
-    for pkg in git curl wget unzip tree gh scrcpy python@3.10 colima docker docker-compose; do
-      if ! brew list "$pkg" &>/dev/null; then
-        PKGS_TO_INSTALL+=("$pkg")
-      fi
-    done
-    if [ ${#PKGS_TO_INSTALL[@]} -gt 0 ]; then
-      yes | brew install "${PKGS_TO_INSTALL[@]}"
-    else
+    BREWFILE="$(fetch_repo_file "os/macos/Brewfile")" || \
+      error "Não foi possível obter os/macos/Brewfile (clone local ou raw do repositório)."
+    if brew bundle check --file="$BREWFILE" >/dev/null 2>&1; then
       printf "✅ Todas as dependências já estão instaladas."; br
+    else
+      # HOMEBREW_BUNDLE_NO_LOCK evita gerar Brewfile.lock.json no repositório.
+      yes | HOMEBREW_BUNDLE_NO_LOCK=1 brew bundle --file="$BREWFILE"
     fi
 
     # 3. Iniciar Colima e Docker
@@ -179,21 +222,7 @@ case "$OS" in
       fi
     fi
 
-    # 4. Instalar pacotes cask (se não existirem)
-    printf "📦 Verificando e instalando ferramentas adicionais..."; br
-    CASKS_TO_INSTALL=()
-    for cask in android-platform-tools; do
-      if ! brew list --cask "$cask" &>/dev/null; then
-        CASKS_TO_INSTALL+=("$cask")
-      fi
-    done
-    if [ ${#CASKS_TO_INSTALL[@]} -gt 0 ]; then
-      yes | brew install --cask "${CASKS_TO_INSTALL[@]}"
-    else
-      printf "✅ Todas as ferramentas adicionais já estão instaladas."; br
-    fi
-
-    # 5. Definir Zsh como shell padrão (usa versão nativa do macOS)
+    # 4. Definir Zsh como shell padrão (usa versão nativa do macOS)
     if [ "$SHELL" = "/bin/zsh" ]; then
       printf "✅ Zsh já é o shell padrão."; br
     else
@@ -223,18 +252,8 @@ case "$OS" in
       TMP_INSTALL_ZSH_SCRIPT="$(mktemp)"
       HELPER_DOWNLOADED=0
 
-      # Prioridade de resolução:
-      # 1) DOTFILES_RAW_BASE explícito (URL completa)
-      # 2) DOTFILES_REF_EFFECTIVE (= DOTFILES_REF se fornecido, senão "main")
-      #    Usa _EFFECTIVE (não $DOTFILES_REF direto) para garantir valor mesmo quando
-      #    a variável não é propagada via env inline em alguns shells (ex: MSYS2 zsh).
-      CANDIDATE_BASES=()
-      if [[ -n "$DOTFILES_RAW_BASE" ]]; then
-        CANDIDATE_BASES+=("$DOTFILES_RAW_BASE")
-      else
-        CANDIDATE_BASES+=("https://raw.githubusercontent.com/paulofachini/.dotfiles/$DOTFILES_REF_EFFECTIVE")
-      fi
-
+      # Prioridade de resolução definida em fetch_repo_file (topo do script):
+      # DOTFILES_RAW_BASE explícito ou DOTFILES_REF_EFFECTIVE (ref atual ou "main").
       printf "📥 Script local não encontrado. Baixando helper de instalação do zsh..."; br
       for base in "${CANDIDATE_BASES[@]}"; do
         if curl -fsSL "$base/scripts/install-zsh-gitbash.sh" -o "$TMP_INSTALL_ZSH_SCRIPT"; then

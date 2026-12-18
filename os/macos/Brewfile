@@ -1,0 +1,32 @@
+# =====================================================================================
+# 🍺 Brewfile - Pacotes do Homebrew (macOS)
+#
+# Manifesto de dependências do install.sh, instalado via `brew bundle`.
+# Um pacote por linha: `brew "..."` para fórmulas, `cask "..."` para casks.
+# O install.sh roda `brew bundle check` antes e só instala o que falta.
+#
+# Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
+# Data: Dezembro 2026 | Atualizado: Dezembro 2026
+# Versão: 1.0.0
+# Licença: MIT
+# =====================================================================================
+
+# Ferramentas essenciais
+brew "git"
+brew "curl"
+brew "wget"
+brew "unzip"
+brew "tree"
+brew "gh"
+
+# Desenvolvimento
+brew "scrcpy"
+brew "python@3.10"
+
+# Docker via Colima (substitui o Docker Desktop)
+brew "colima"
+brew "docker"
+brew "docker-compose"
+
+# Ferramentas adicionais (casks)
+cask "android-platform-tools"

@@ -54,11 +54,11 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/m
 The installation script will:
 
 - **Linux / WSL (Ubuntu)**:
-  installs dependencies using `apt` (including `fastfetch`), configures `pt_BR.UTF-8` locale, installs GitHub CLI, and sets `zsh` as default shell. On other distros, the script aborts with a message stating that support is limited to Ubuntu/Debian.
+  installs dependencies from the `os/linux/Aptfile` manifest using `apt` (including `fastfetch`), configures `pt_BR.UTF-8` locale, installs GitHub CLI, and sets `zsh` as default shell. On other distros, the script aborts with a message stating that support is limited to Ubuntu/Debian.
 - **Windows (Git Bash)**:
   installs `zsh` automatically (requires running as Administrator) and installs GitHub CLI.
 - **macOS**:
-  installs and configures Homebrew (if needed), installs essential dependencies (including GitHub CLI), uses native macOS `zsh`, and sets as default shell.
+  installs and configures Homebrew (if needed), installs dependencies from the `os/macos/Brewfile` manifest via `brew bundle` (including GitHub CLI), uses native macOS `zsh`, and sets as default shell.
 - **All Platforms**:
   installs Oh My Zsh, plugins, Powerlevel10k theme, clones/updates `~/.dotfiles`, and creates configuration symlinks.
 
@@ -350,10 +350,12 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 │   ├── linux/                   → Linux/WSL-specific configurations.
 │   │   ├── .wslconfig_desktop   → WSL Desktop settings.
 │   │   ├── .wslconfig_note      → WSL Notebook settings.
+│   │   ├── Aptfile              → apt package manifest for Ubuntu/Debian.
 │   │   └── symlinks.conf        → Symlinks for Linux/WSL.
 │   ├── windows/                 → Windows-specific configurations (Git Bash).
 │   │   └── symlinks.conf        → Symlinks for Windows.
 │   └── macos/                   → macOS-specific configurations.
+│       ├── Brewfile             → Homebrew package manifest, used by install.sh.
 │       └── symlinks.conf        → Symlinks for macOS.
 ├── scripts/
 │   ├── banner.sh                → Shows a custom welcome message.

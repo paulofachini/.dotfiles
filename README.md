@@ -54,11 +54,11 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/m
 O script de instalação fará o seguinte:
 
 - **Linux / WSL (Ubuntu)**:
-  instala dependências com `apt` (inclui `fastfetch`), configura `locale` `pt_BR.UTF-8`, instala GitHub CLI e define o `zsh` como shell padrão. Em outras distros, o script aborta com uma mensagem indicando o suporte restrito a Ubuntu/Debian.
+  instala as dependências do manifesto `os/linux/Aptfile` com `apt` (inclui `fastfetch`), configura `locale` `pt_BR.UTF-8`, instala GitHub CLI e define o `zsh` como shell padrão. Em outras distros, o script aborta com uma mensagem indicando o suporte restrito a Ubuntu/Debian.
 - **Windows (Git Bash)**:
   instala `zsh` automaticamente (requer execução como Administrador) e instala GitHub CLI.
 - **macOS**:
-  instala e configura Homebrew (se necessário), instala dependências essenciais (incluindo GitHub CLI), usa o `zsh` nativo do macOS e define como shell padrão.
+  instala e configura Homebrew (se necessário), instala as dependências do manifesto `os/macos/Brewfile` via `brew bundle` (incluindo GitHub CLI), usa o `zsh` nativo do macOS e define como shell padrão.
 - **Todas as Plataformas**:
   instala Oh My Zsh, plugins, tema Powerlevel10k, clona/atualiza `~/.dotfiles` e cria os symlinks de configuração.
 
@@ -350,10 +350,12 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 │   ├── linux/                   → Configurações específicas do Linux/WSL.
 │   │   ├── .wslconfig_desktop   → Configurações do WSL do Desktop.
 │   │   ├── .wslconfig_note      → Configurações do WSL do Notebook.
+│   │   ├── Aptfile              → Manifesto de pacotes apt do Ubuntu/Debian.
 │   │   └── symlinks.conf        → Symlinks do Linux/WSL.
 │   ├── windows/                 → Configurações específicas do Windows (Git Bash).
 │   │   └── symlinks.conf        → Symlinks do Windows.
 │   └── macos/                   → Configurações específicas do macOS.
+│       ├── Brewfile             → Manifesto de pacotes do Homebrew, usado pelo install.sh.
 │       └── symlinks.conf        → Symlinks do macOS.
 ├── scripts/
 │   ├── banner.sh                → Exibe uma mensagem de boas-vindas personalizada.
