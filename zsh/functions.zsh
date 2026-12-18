@@ -9,7 +9,7 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.8.0
+# Versão: 1.9.0
 # Licença: MIT
 # =====================================================================================
 
@@ -24,6 +24,7 @@ alias dotfiles_uninstall="dotuninstall"
 alias dotfiles_theme="themeupdate"
 alias dotfiles_reload='source ~/.zshrc'
 alias dotfiles_ghtoken="ghtoken"
+alias dotfiles_diagnostic="dotdoctor"
 
 # =====================================================================================
 # ℹ️ Função para exibir ajuda dos .dotfiles
@@ -48,6 +49,7 @@ dothelp() {
     printf "  • %sdotfiles_theme%s (themeupdate): Altera o tema do Powerlevel10k\n" "$VERDE" "$RESET"
     printf "  • %sdotfiles_ghtoken%s (ghtoken): Configura o token do GitHub CLI\n" "$VERDE" "$RESET"
     printf "  • %sdotfiles_reload%s: Recarrega o Zsh (%ssource ~/.zshrc%s)\n" "$VERDE" "$RESET" "$AMARELO" "$RESET"
+    printf "  • %sdotfiles_diagnostic%s (dotdoctor): Diagnostica o ambiente, sem alterar nada\n" "$VERDE" "$RESET"
     printf "  • %sgclean%s: Remove branches locais já mescladas (preserva main/master)\n\n" "$VERDE" "$RESET"
 }
 
@@ -368,4 +370,21 @@ dotuninstall() {
         return 1
     fi
     bash "$DOTFILES_DIR/scripts/uninstall.sh" "$@"
+}
+
+# =====================================================================================
+# 🩺 Função para diagnosticar o ambiente dos .dotfiles
+# Uso: dotdoctor
+# Alias: dotfiles_diagnostic
+# Exemplo: dotfiles_diagnostic (verifica o ambiente sem alterar nada)
+# Descrição: Executa scripts/dotdoctor.sh, que confere ferramentas, Oh My Zsh,
+# plugins, tema, symlinks, locale, Git e autenticação do GitHub CLI.
+# Dependências: scripts/dotdoctor.sh
+# =====================================================================================
+dotdoctor() {
+    if [ ! -f "$DOTFILES_DIR/scripts/dotdoctor.sh" ]; then
+        echo "❌ scripts/dotdoctor.sh não encontrado em $DOTFILES_DIR"
+        return 1
+    fi
+    bash "$DOTFILES_DIR/scripts/dotdoctor.sh"
 }

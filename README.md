@@ -100,6 +100,7 @@ Após a instalação, você pode utilizar comandos práticos para gerenciar e pe
 | `dotfiles_theme`   | Abre o seletor interativo de tema Powerlevel10k para personalizar o visual do terminal.      |
 | `dotfiles_ghtoken` | Configura o token do GitHub CLI de forma interativa e segura no arquivo `.zshenv.local`.     |
 | `dotfiles_reload`  | Recarrega o Zsh aplicando imediatamente as alterações feitas nos arquivos de configuração.   |
+| `dotfiles_diagnostic` | Diagnostica o ambiente (ferramentas, symlinks, tema, Git e GitHub CLI), sem alterar nada. |
 
 Esses comandos estão disponíveis automaticamente após a instalação e facilitam a manutenção e personalização do seu ambiente.
 
@@ -132,6 +133,20 @@ Este comando (um alias para a função `dotuninstall()`) executa `scripts/uninst
 Use `--yes` (`-y`) para pular a confirmação (obrigatório em ambiente sem TTY, ex.: CI), `--dotfiles` para remover também `~/.dotfiles`, `--zsh` para remover também Oh My Zsh, plugins e o tema Powerlevel10k, e `--all` como atalho para `--dotfiles --zsh`. Um symlink apontando para fora do repositório é sempre preservado, e um tema customizado em `zsh/.p10k.zsh` é avisado antes da remoção.
 
 O mesmo resultado pode ser obtido diretamente com `bash ~/.dotfiles/scripts/uninstall.sh`. Para voltar o shell padrão: `chsh -s /bin/bash`.
+
+---
+
+## 🩺 Diagnosticando o ambiente
+
+Para verificar se o ambiente está saudável, basta executar o comando:
+
+```shell
+dotfiles_diagnostic
+```
+
+Este comando (um alias para a função `dotdoctor()`) executa `scripts/dotdoctor.sh`, que confere as ferramentas (`git`, `zsh`, `curl`, `tar`, `gh`), o Oh My Zsh com seus plugins, o tema `.p10k.zsh`, os symlinks do `$HOME`, o shell padrão, o locale `pt_BR`, a configuração do Git e a autenticação do GitHub CLI. Tudo é feito **somente leitura**, sem alterar nada no sistema.
+
+O resumo final mostra `✅`/`⚠️`/`❌` e o script sai com código 1 apenas quando há `❌`; avisos não interrompem a execução. O mesmo diagnóstico pode ser chamado diretamente com `bash ~/.dotfiles/scripts/dotdoctor.sh`.
 
 ---
 
@@ -342,6 +357,7 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 │       └── symlinks.conf        → Symlinks do macOS.
 ├── scripts/
 │   ├── banner.sh                → Exibe uma mensagem de boas-vindas personalizada.
+│   ├── dotdoctor.sh             → Diagnóstico do ambiente (somente leitura).
 │   ├── install.sh               → Script principal de instalação (detecta o OS automaticamente).
 │   ├── install-zsh-gitbash.sh   → Instala zsh via pacotes MSYS2 no Git Bash (Windows).
 │   ├── messages.sh              → Mensagens auxiliares exibidas ao final da instalação.
