@@ -96,6 +96,7 @@ After installation, you can use handy commands to manage and customize your envi
 | ------------------ | -------------------------------------------------------------------------------------- |
 | `dotfiles_help`    | Shows a list of useful commands and help for the `.dotfiles`.                          |
 | `dotfiles_update`  | Updates the `.dotfiles` repository, applies the latest configs, and restores symlinks. |
+| `dotfiles_uninstall` | Uninstalls the `.dotfiles`, removing the symlinks while preserving your local files. |
 | `dotfiles_theme`   | Opens the interactive Powerlevel10k theme selector to customize your terminal's look.  |
 | `dotfiles_ghtoken` | Configures the GitHub CLI token interactively and securely in the `.zshenv.local` file. |
 | `dotfiles_reload`  | Reloads Zsh, applying changes made to config files immediately.                        |
@@ -115,6 +116,22 @@ dotfiles_update
 This command (an alias for the `dotupdate()` function) will automatically pull updates, recreate symlinks, and apply the configuration. If the update changes files under `scripts/`, `install.sh` runs afterwards to install any new dependencies — use `DOTFILES_SKIP_DEPS=1 dotfiles_update` to skip that step.
 
 The `zsh/.p10k.zsh` file is preserved during updates, so custom themes (including those created with `p10k configure`) are not overwritten.
+
+---
+
+## 🗑️ Uninstalling the .dotfiles
+
+To undo the installation of the .dotfiles, just run the command:
+
+```shell
+dotfiles_uninstall
+```
+
+This command (an alias for the `dotuninstall()` function) runs `scripts/uninstall.sh`, which removes only the `$HOME` symlinks pointing to `~/.dotfiles`, **preserves** your local files (`.zshrc.local`, `.zshenv.local`, `.gitconfig.local`), and keeps the repository clone and Oh My Zsh unless you ask for them — all after a confirmation prompt.
+
+Use `--yes` (`-y`) to skip the confirmation (required without a TTY, e.g. CI), `--dotfiles` to also remove `~/.dotfiles`, `--zsh` to also remove Oh My Zsh, plugins, and the Powerlevel10k theme, and `--all` as a shortcut for `--dotfiles --zsh`. A symlink pointing outside the repository is always preserved, and a custom theme in `zsh/.p10k.zsh` is warned about before removal.
+
+The same result can be achieved directly with `bash ~/.dotfiles/scripts/uninstall.sh`. To restore the default shell: `chsh -s /bin/bash`.
 
 ---
 
@@ -331,6 +348,7 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 │   ├── restore.sh               → Script to restore and create symlinks in `$HOME`.
 │   ├── select-theme.sh          → Script to select the Powerlevel10k theme.
 │   ├── test.sh                  → Automated tests to validate installation.
+│   ├── uninstall.sh             → Safe uninstall (removes symlinks, keeps local files).
 │   └── utils.sh                 → Shared utility functions (detect_os, is_wsl, etc.).
 ├── zsh/
 │   ├── .zshenv                  → Environment variables for every zsh invocation.

@@ -9,7 +9,7 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.7.0
+# Versão: 1.8.0
 # Licença: MIT
 # =====================================================================================
 
@@ -20,6 +20,7 @@ DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 # =====================================================================================
 alias dotfiles_help="dothelp"
 alias dotfiles_update="dotupdate"
+alias dotfiles_uninstall="dotuninstall"
 alias dotfiles_theme="themeupdate"
 alias dotfiles_reload='source ~/.zshrc'
 alias dotfiles_ghtoken="ghtoken"
@@ -43,6 +44,7 @@ dothelp() {
     printf "%sComandos disponíveis:%s\n" "$BOLD" "$RESET"
     printf "  • %sdotfiles_help%s (dothelp): Mostra esta ajuda\n" "$VERDE" "$RESET"
     printf "  • %sdotfiles_update%s (dotupdate) [branch]: Atualiza os dotfiles (padrão: main)\n" "$VERDE" "$RESET"
+    printf "  • %sdotfiles_uninstall%s (dotuninstall): Desinstala os .dotfiles (remove symlinks, preserva locais)\n" "$VERDE" "$RESET"
     printf "  • %sdotfiles_theme%s (themeupdate): Altera o tema do Powerlevel10k\n" "$VERDE" "$RESET"
     printf "  • %sdotfiles_ghtoken%s (ghtoken): Configura o token do GitHub CLI\n" "$VERDE" "$RESET"
     printf "  • %sdotfiles_reload%s: Recarrega o Zsh (%ssource ~/.zshrc%s)\n" "$VERDE" "$RESET" "$AMARELO" "$RESET"
@@ -348,4 +350,22 @@ EOF
         echo ""
         return 1
     fi
+}
+
+# =====================================================================================
+# 🗑️ Função para desinstalar os .dotfiles
+# Uso: dotuninstall [opções]
+# Alias: dotfiles_uninstall
+# Exemplo: dotfiles_uninstall --yes
+# Descrição: Executa scripts/uninstall.sh, que remove os symlinks do $HOME que
+# apontam para o repositório, preservando os arquivos locais (.zshrc.local etc.).
+# Opções: --yes/-y (sem confirmação), --dotfiles, --zsh, --all (ver README).
+# Dependências: scripts/uninstall.sh
+# =====================================================================================
+dotuninstall() {
+    if [ ! -f "$DOTFILES_DIR/scripts/uninstall.sh" ]; then
+        echo "❌ scripts/uninstall.sh não encontrado em $DOTFILES_DIR"
+        return 1
+    fi
+    bash "$DOTFILES_DIR/scripts/uninstall.sh" "$@"
 }
