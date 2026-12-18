@@ -36,7 +36,7 @@ The goal is to have a productive, beautiful, and easily replicable environment w
 Before you start, make sure you have:
 
 - **Nerd Font**: Install **[MesloLGS NF](https://github.com/romkatv/powerlevel10k?tab=readme-ov-file#meslo-nerd-font-patched-for-powerlevel10k)** and **set it as the default font** in your terminal.
-- **Linux / WSL**: run the installer in a Bash terminal.
+- **Linux / WSL (Ubuntu/Debian)**: run the installer in a Bash terminal. On other distros the script aborts with a message stating that support is limited.
 - **Windows**:
   manually install Git for Windows with `winget install --id Git.Git -e --source winget`.
 - **Windows**:
@@ -312,7 +312,8 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 │   ├── AGENTS.md                → Personal preferences (linked to `~/AGENTS.md`).
 │   └── .agents/skills/          → Global skills (linked to `~/.agents/skills/`).
 ├── git/
-│   └── .gitconfig               → Git settings (e.g., username, email, aliases).
+│   ├── .gitconfig               → Git settings (e.g., username, email, aliases).
+│   └── .gitconfig.local.example → Template for local Git settings (not versioned).
 ├── os/
 │   ├── linux/                   → Linux/WSL-specific configurations.
 │   │   ├── .wslconfig_desktop   → WSL Desktop settings.
@@ -334,6 +335,7 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 ├── zsh/
 │   ├── .zshenv                  → Environment variables for every zsh invocation.
 │   ├── .zshenv.local.example    → Template for local settings (not versioned).
+│   ├── .zshrc.local.example     → Template for local interactive-shell settings.
 │   ├── .p10k-clean.zsh          → Powerlevel10k theme (clean look).
 │   ├── .p10k-darkest.zsh        → Powerlevel10k theme (dark look).
 │   ├── .p10k-rainbow.zsh        → Powerlevel10k theme (colorful look).
@@ -346,7 +348,12 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 │   ├── setup.zsh                → Powerlevel10k, history, and autocompletion settings.
 │   └── theme.zsh                → Defines and loads the Powerlevel10k theme.
 ├── .dockerignore                → Files excluded from the Docker build context.
+├── .gitattributes               → EOL/encoding rules applied to repository files.
+├── .gitignore                   → Local files that are not versioned.
+├── .github/
+│   └── workflows/ci.yml         → CI: Bash/Zsh syntax checks and full Docker installation.
 ├── Dockerfile                   → Dockerfile for automated tests in isolated environment.
+├── images/                      → Images used in this README.
 ├── LICENSE                      → Project license.
 ├── README.en.md                 → This file in English.
 └── README.md                    → This file in Portuguese.
