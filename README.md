@@ -64,7 +64,11 @@ O script de instalação fará o seguinte:
 
 Ao final, **reinicie seu terminal** para que todas as mudanças tenham efeito.
 
-Em execuções não interativas (sem TTY), o tema padrão Clean é aplicado automaticamente; use `DOTFILES_THEME=1|2|3` para escolher outro tema.
+Em execuções não interativas (sem TTY), o tema padrão Clean é aplicado automaticamente. Para pré-escolher o tema já na primeira instalação (vale também no terminal interativo), use `DOTFILES_THEME=1|2|3` no comando único:
+
+```bash
+DOTFILES_THEME=2 bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/main/scripts/install.sh)"
+```
 
 ### 🪟 Configurando o perfil ZSH com Git Bash no Windows Terminal
 

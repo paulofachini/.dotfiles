@@ -13,7 +13,7 @@
 # Uso: ./install.sh ou bash -c "$(curl -fsSL URL)"
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.6.0
+# Versão: 3.7.0
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | Windows: Git Bash (tar, powershell.exe), winget opcional
 # Plataformas: Linux/WSL (Ubuntu/Debian) | Windows/Git Bash | macOS
@@ -434,9 +434,15 @@ fi
 chmod +x "$DOTFILES_DIR/scripts/"*.sh
 
 # Seleciona o tema do Powerlevel10k apenas se ainda não houver tema aplicado.
-# Preserva temas customizados (inclusive os criados com `p10k configure`).
+# DOTFILES_THEME (1|2|3) é encaminhado como argumento, valendo também no
+# terminal interativo; sem a variável, o select-theme.sh decide (menu com TTY,
+# padrão sem TTY). Temas já aplicados são preservados.
 if [ ! -f "$DOTFILES_DIR/zsh/.p10k.zsh" ]; then
-  "$DOTFILES_DIR/scripts/select-theme.sh"
+  if [[ -n "${DOTFILES_THEME:-}" ]]; then
+    "$DOTFILES_DIR/scripts/select-theme.sh" "$DOTFILES_THEME"
+  else
+    "$DOTFILES_DIR/scripts/select-theme.sh"
+  fi
 fi
 
 # Executar o script de restauração para criar os symlinks
