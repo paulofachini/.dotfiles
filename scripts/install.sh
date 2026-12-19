@@ -13,7 +13,7 @@
 # Uso: ./install.sh ou bash -c "$(curl -fsSL URL)"
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.8.0
+# Versão: 3.8.4
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | Windows: Git Bash (tar, powershell.exe), winget opcional
 # Plataformas: Linux/WSL (Ubuntu/Debian) | Windows/Git Bash | macOS
@@ -21,15 +21,26 @@
 
 set -e # Encerra o script se um comando falhar
 
+# Detecta se está rodando via curl pipe (bash -c "$(curl ...)" ou curl | bash)
+# Nesses casos, BASH_SOURCE[0] pode ser:
+# - vazio (bash -c "string")
+# - "bash" (alguns ambientes)
+# - caminho para temp file em /tmp (curl | bash, ou Git Bash)
+# Em todos esses casos, não há utils.sh local disponível.
+# NOTA: não usar ! -t 0 pois também é verdadeiro em CI (GitHub Actions, etc.)
+_is_curl_pipe=0
+if [[ "${BASH_SOURCE[0]}" == "bash" ]] || [[ -z "${BASH_SOURCE[0]}" ]] || [[ ! -f "${BASH_SOURCE[0]}" ]] || [[ "$(dirname "${BASH_SOURCE[0]}" 2>/dev/null)" == "/tmp" ]]; then
+  _is_curl_pipe=1
+fi
+
 # Carrega funções utilitárias compartilhadas
-# Quando executado via curl pipe, BASH_SOURCE[0] fica vazio e utils.sh não
-# está disponível localmente — define as funções mínimas necessárias inline.
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [[ -f "$SCRIPT_DIR/utils.sh" ]]; then
+if [[ $_is_curl_pipe -eq 0 ]]; then
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   # shellcheck source=scripts/utils.sh
   source "$SCRIPT_DIR/utils.sh"
 else
   # Fallback inline para execução via curl pipe
+  SCRIPT_DIR="$(mktemp -d)"
   detect_os() {
     case "$(uname -s)" in
       Linux*)               echo "linux"   ;;
@@ -59,6 +70,13 @@ fi
 # Ref padrão para operações de clone/update do repositório de dotfiles.
 DOTFILES_REF_EFFECTIVE="${DOTFILES_REF:-main}"
 
+# Constrói URL raw do GitHub: branches com / precisam de refs/heads/
+if [[ "$DOTFILES_REF_EFFECTIVE" == */* ]]; then
+  DOTFILES_RAW_REF="refs/heads/$DOTFILES_REF_EFFECTIVE"
+else
+  DOTFILES_RAW_REF="$DOTFILES_REF_EFFECTIVE"
+fi
+
 # Prioridade de resolução de arquivos auxiliares (usado por fetch_repo_file):
 # 1) DOTFILES_RAW_BASE explícito (URL completa)
 # 2) DOTFILES_REF_EFFECTIVE (= DOTFILES_REF se fornecido, senão "main")
@@ -68,7 +86,7 @@ CANDIDATE_BASES=()
 if [[ -n "${DOTFILES_RAW_BASE:-}" ]]; then
   CANDIDATE_BASES+=("$DOTFILES_RAW_BASE")
 else
-  CANDIDATE_BASES+=("https://raw.githubusercontent.com/paulofachini/.dotfiles/$DOTFILES_REF_EFFECTIVE")
+  CANDIDATE_BASES+=("https://raw.githubusercontent.com/paulofachini/.dotfiles/$DOTFILES_RAW_REF")
 fi
 
 # Obtém um arquivo auxiliar do repositório e imprime o caminho local:
@@ -76,7 +94,7 @@ fi
 # (execução via curl pipe). Retorna 1 se nenhuma origem funcionar.
 fetch_repo_file() {
   local relpath="$1" dest base
-  if [[ -f "$SCRIPT_DIR/../$relpath" ]]; then
+  if [[ $_is_curl_pipe -eq 0 && -f "$SCRIPT_DIR/../$relpath" ]]; then
     printf '%s\n' "$SCRIPT_DIR/../$relpath"
     return 0
   fi
@@ -95,7 +113,12 @@ fetch_repo_file() {
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 
 # Sincronizar dependências (delegado para sync-deps.sh)
-"$SCRIPT_DIR/sync-deps.sh"
+# Usa fetch_repo_file para funcionar tanto no clone local quanto via curl pipe
+SYNC_DEPS_SCRIPT="$(fetch_repo_file "scripts/sync-deps.sh")" || \
+  error "Não foi possível obter scripts/sync-deps.sh."
+bash "$SYNC_DEPS_SCRIPT"
+# Se foi baixado (curl pipe), limpa o temp
+[[ "$SYNC_DEPS_SCRIPT" != "$SCRIPT_DIR/../scripts/sync-deps.sh" ]] && rm -f "$SYNC_DEPS_SCRIPT"
 
 # Clonar o repositório .dotfiles ou atualizar se já existir
 if [ ! -d "$DOTFILES_DIR" ]; then
