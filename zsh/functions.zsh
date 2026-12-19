@@ -9,7 +9,7 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.9.0
+# Versão: 1.12.0
 # Licença: MIT
 # =====================================================================================
 
@@ -61,13 +61,14 @@ dothelp() {
 # Exemplo: dotupdate develop (atualiza usando a branch develop)
 # Descrição: Atualiza o repositório dos .dotfiles, aplica as alterações
 # e restaura as configurações personalizadas.
-# Se a atualização alterar scripts/, o install.sh é executado para manter as
+# Se a atualização alterar manifestos de dependência (Aptfile, Brewfile)
+# ou sync-deps.sh/utils.sh, o sync-deps.sh é executado para manter as
 # dependências sincronizadas (desative com DOTFILES_SKIP_DEPS=1).
 # Esta função também atualiza o tema do Powerlevel10k e executa o script de
 # restauração restore.sh.
 # Ela é útil para manter o ambiente de desenvolvimento sempre atualizado com as últimas
 # configurações e temas.
-# Dependências: select-theme.sh, restore.sh, banner.sh
+# Dependências: sync-deps.sh, select-theme.sh, restore.sh, banner.sh
 # =====================================================================================
 dotupdate() {
     local target_branch="${1:-main}"
@@ -105,16 +106,36 @@ dotupdate() {
     # -fd (sem -x): preserva arquivos ignorados gerados localmente, como zsh/.p10k.zsh
     git clean -fd || { echo "❌ Falha ao limpar arquivos não rastreados"; cd "$HOME"; return 1; }
 
-    # Sincroniza dependências quando a atualização alterou os scripts de instalação.
+    # Garante permissões de execução nos scripts (novos scripts podem vir sem +x)
+    chmod +x "$DOTFILES_DIR/scripts/"*.sh
+
+    # Sincroniza dependências apenas se manifestos de dependência ou o próprio
+    # sync-deps.sh mudaram — evita rodar desnecessariamente por mudanças em
+    # banner.sh, restore.sh, select-theme.sh, etc.
     # Desative com DOTFILES_SKIP_DEPS=1 se preferir atualizar só os arquivos.
-    if [ -n "$prev_head" ] && ! git diff --quiet "$prev_head" HEAD -- scripts/ 2>/dev/null; then
-        if [ "${DOTFILES_SKIP_DEPS:-0}" = "1" ]; then
-            echo "⏭️ Scripts de instalação alterados, mas DOTFILES_SKIP_DEPS=1 — pulando dependências."
-        else
-            echo "📦 Scripts de instalação alterados — verificando dependências..."
-            if ! bash "$DOTFILES_DIR/scripts/install.sh"; then
-                echo "⚠️ Não foi possível atualizar as dependências automaticamente."
-                echo "   Execute manualmente: bash ~/.dotfiles/scripts/install.sh"
+    if [ -n "$prev_head" ]; then
+        deps_changed=0
+        for trigger in \
+            "os/linux/Aptfile" \
+            "os/macos/Brewfile" \
+            "scripts/sync-deps.sh" \
+            "scripts/utils.sh"
+        do
+            if ! git diff --quiet "$prev_head" HEAD -- "$trigger" 2>/dev/null; then
+                deps_changed=1
+                break
+            fi
+        done
+
+        if [ "$deps_changed" -eq 1 ]; then
+            if [ "${DOTFILES_SKIP_DEPS:-0}" = "1" ]; then
+                echo "⏭️ Manifestos de dependência alterados, mas DOTFILES_SKIP_DEPS=1 — pulando sincronização."
+            else
+                echo "📦 Manifestos de dependência alterados — sincronizando dependências..."
+                if ! bash "$DOTFILES_DIR/scripts/sync-deps.sh"; then
+                    echo "⚠️ Não foi possível sincronizar as dependências automaticamente."
+                    echo "   Execute manualmente: bash ~/.dotfiles/scripts/sync-deps.sh"
+                fi
             fi
         fi
     fi
