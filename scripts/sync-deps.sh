@@ -3,7 +3,7 @@
 # 🔄 sync-deps.sh - Sincroniza dependências do ambiente de desenvolvimento
 #
 # Instala/atualiza apenas as dependências do sistema e ferramentas de desenvolvimento:
-# - Pacotes do sistema (apt no Linux, brew no macOS, winget no Windows)
+# - Pacotes do sistema (apt no Linux, brew no macOS)
 # - Oh My Zsh
 # - Plugins Zsh (autosuggestions, syntax-highlighting)
 # - Tema Powerlevel10k
@@ -15,9 +15,9 @@
 # Uso: ./sync-deps.sh (chamado automaticamente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.2.1
+# Versão: 1.3.0
 # Licença: MIT
-# Dependências: bash, curl, git | Linux: sudo (apt-get) | Windows: Git Bash, winget opcional
+# Dependências: bash, curl, git | Linux: sudo (apt-get) | macOS: Homebrew
 # =====================================================================================
 
 set -e
@@ -46,11 +46,9 @@ else
     case "$(uname -s)" in
       Linux*)               echo "linux"   ;;
       Darwin*)              echo "macos"   ;;
-      MINGW*|MSYS*|CYGWIN*) echo "windows" ;;
       *)                    echo "unknown" ;;
     esac
   }
-  is_git_bash()    { [[ "$MSYSTEM" == MINGW* || "$MSYSTEM" == "MSYS" ]]; }
   br()             { local n="${1:-1}"; for ((i=0;i<n;i++)); do printf "\n"; done; }
   error()          { printf "❌ %s" "$1"; br; exit 1; }
   command_exists() { command -v "$1" >/dev/null 2>&1; }
@@ -231,73 +229,6 @@ case "$OS" in
     printf "🔄 Abra um novo terminal para que as mudanças tenham efeito."; br
     ;;
 
-  windows)
-    printf "🪟 Detectado Git Bash (Windows)."; br
-
-    if ! is_git_bash 2>/dev/null; then
-      error "Windows suportado apenas via Git Bash.\nInstale o Git for Windows e execute este script dentro do Git Bash."
-    fi
-
-    # install-zsh-gitbash.sh
-    INSTALL_ZSH_SCRIPT="$SCRIPT_DIR/install-zsh-gitbash.sh"
-    if [[ ! -f "$INSTALL_ZSH_SCRIPT" ]]; then
-      TMP_INSTALL_ZSH_SCRIPT="$(mktemp)"
-      HELPER_DOWNLOADED=0
-
-      printf "📥 Script local não encontrado. Baixando helper de instalação do zsh..."; br
-      for base in "${CANDIDATE_BASES[@]}"; do
-        if curl -fsSL "$base/scripts/install-zsh-gitbash.sh" -o "$TMP_INSTALL_ZSH_SCRIPT"; then
-          HELPER_DOWNLOADED=1
-          break
-        fi
-      done
-
-      if [[ "$HELPER_DOWNLOADED" != "1" ]]; then
-        printf "❌ Falha ao baixar scripts/install-zsh-gitbash.sh."; br
-        printf "   URLs tentadas:"; br
-        for base in "${CANDIDATE_BASES[@]}"; do
-          printf "   - %s/scripts/install-zsh-gitbash.sh\n" "$base"
-        done
-        printf "   Dica: para forçar uma ref específica, use DOTFILES_REF=<ref>."; br
-        printf "   Como alternativa, execute a partir do repositório clonado:"; br
-        printf "   git clone https://github.com/paulofachini/.dotfiles.git ~/.dotfiles"; br
-        printf "   bash ~/.dotfiles/scripts/install.sh"; br
-        exit 1
-      fi
-
-      chmod +x "$TMP_INSTALL_ZSH_SCRIPT"
-      INSTALL_ZSH_SCRIPT="$TMP_INSTALL_ZSH_SCRIPT"
-    fi
-
-    bash "$INSTALL_ZSH_SCRIPT"
-
-    # GitHub CLI no Windows
-    if ! command_exists gh; then
-      printf "🐙 Instalando GitHub CLI no Windows..."; br
-      if winget install --id GitHub.cli --silent --accept-source-agreements --accept-package-agreements >/dev/null 2>&1; then
-        printf "✅ GitHub CLI instalado com sucesso."; br
-      else
-        printf "⚠️ GitHub CLI não pode ser instalado automaticamente."; br
-        printf "   Instale manualmente: https://github.com/cli/cli/releases"; br
-      fi
-    else
-      printf "✅ GitHub CLI já está instalado."; br
-    fi
-
-    # Git LFS no Windows
-    if ! command_exists git-lfs; then
-      printf "📦 Instalando Git LFS no Windows..."; br
-      if winget install --id GitHub.GitLFS --silent --accept-source-agreements --accept-package-agreements >/dev/null 2>&1; then
-        printf "✅ Git LFS instalado com sucesso."; br
-      else
-        printf "⚠️ Git LFS não pode ser instalado automaticamente."; br
-        printf "   Instale manualmente: https://git-lfs.github.com/"; br
-      fi
-    else
-      printf "✅ Git LFS já está instalado."; br
-    fi
-    ;;
-
   *)
     error "Sistema operacional não suportado: $(uname -s)"
     ;;
@@ -340,9 +271,6 @@ if [[ "$OS" == "linux" ]]; then
     else
         printf "🐚 Zsh definido como shell padrão.\n"
     fi
-elif [[ "$OS" == "windows" ]]; then
-  # No Git Bash, chsh não está disponível.
-  true
 fi
 
 # Plugins Zsh

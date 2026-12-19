@@ -13,10 +13,10 @@
 # Uso: ./install.sh ou bash -c "$(curl -fsSL URL)"
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.8.4
+# Versão: 3.9.0
 # Licença: MIT
-# Dependências: bash, curl, git | Linux: sudo (apt-get) | Windows: Git Bash (tar, powershell.exe), winget opcional
-# Plataformas: Linux/WSL (Ubuntu/Debian) | Windows/Git Bash | macOS
+# Dependências: bash, curl, git | Linux: sudo (apt-get) | macOS: Homebrew
+# Plataformas: Linux/WSL (Ubuntu/Debian) | macOS
 # =====================================================================================
 
 set -e # Encerra o script se um comando falhar
@@ -45,11 +45,9 @@ else
     case "$(uname -s)" in
       Linux*)               echo "linux"   ;;
       Darwin*)              echo "macos"   ;;
-      MINGW*|MSYS*|CYGWIN*) echo "windows" ;;
       *)                    echo "unknown" ;;
     esac
   }
-  is_git_bash()    { [[ "$MSYSTEM" == MINGW* || "$MSYSTEM" == "MSYS" ]]; }
   br()             { local n="${1:-1}"; for ((i=0;i<n;i++)); do printf "\n"; done; }
   error()          { printf "❌ %s" "$1"; br; exit 1; }
   command_exists() { command -v "$1" >/dev/null 2>&1; }
@@ -81,7 +79,7 @@ fi
 # 1) DOTFILES_RAW_BASE explícito (URL completa)
 # 2) DOTFILES_REF_EFFECTIVE (= DOTFILES_REF se fornecido, senão "main")
 #    Usa _EFFECTIVE (não $DOTFILES_REF direto) para garantir valor mesmo quando
-#    a variável não é propagada via env inline em alguns shells (ex: MSYS2 zsh).
+#    a variável não é propagada via env inline em alguns shells.
 CANDIDATE_BASES=()
 if [[ -n "${DOTFILES_RAW_BASE:-}" ]]; then
   CANDIDATE_BASES+=("$DOTFILES_RAW_BASE")
@@ -204,14 +202,6 @@ if [[ "$OS" == "linux" ]] && grep -qi microsoft /proc/version 2>/dev/null \
     printf "   cp ~/.dotfiles/os/linux/.wslconfig_desktop \"%s/.wslconfig\"\n" "$_wsl_profile"
     printf "   (alternativas: .wslconfig_desktop | .wslconfig_note — veja a seção de estrutura do README)\n"
   fi
-fi
-
-# Orientação final para criar perfil ZSH com Git Bash no Windows Terminal
-if [[ "$OS" == "windows" ]]; then
-    br
-    # shellcheck source=scripts/messages.sh
-    source "$DOTFILES_DIR/scripts/messages.sh"
-    show_windows_terminal_guidance
 fi
 
 # Verifica se o arquivo .p10k.zsh foi criado corretamente
