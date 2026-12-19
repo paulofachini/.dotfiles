@@ -15,32 +15,67 @@
 # Uso: ./sync-deps.sh (chamado automaticamente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.0.0
+# Versão: 1.2.0
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | Windows: Git Bash, winget opcional
 # =====================================================================================
 
 set -e
 
+# Detecta se está rodando via curl pipe (bash -c "$(curl ...)" ou curl | bash)
+# Nesses casos, BASH_SOURCE[0] pode ser:
+# - vazio (bash -c "string")
+# - "bash" (alguns ambientes)
+# - caminho para temp file em /tmp (curl | bash, ou Git Bash)
+# Em todos esses casos, não há utils.sh local disponível.
+_is_curl_pipe=0
+if [[ ! -t 0 ]] || [[ "${BASH_SOURCE[0]}" == "bash" ]] || [[ -z "${BASH_SOURCE[0]}" ]] || [[ ! -f "${BASH_SOURCE[0]}" ]] || [[ "$(dirname "${BASH_SOURCE[0]}" 2>/dev/null)" == "/tmp" ]]; then
+  _is_curl_pipe=1
+fi
+
 # Carrega funções utilitárias compartilhadas
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=scripts/utils.sh
-source "$SCRIPT_DIR/utils.sh"
+if [[ $_is_curl_pipe -eq 0 ]]; then
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  # shellcheck source=scripts/utils.sh
+  source "$SCRIPT_DIR/utils.sh"
+else
+  # Fallback inline para execução via curl pipe
+  SCRIPT_DIR="$(mktemp -d)"
+  detect_os() {
+    case "$(uname -s)" in
+      Linux*)               echo "linux"   ;;
+      Darwin*)              echo "macos"   ;;
+      MINGW*|MSYS*|CYGWIN*) echo "windows" ;;
+      *)                    echo "unknown" ;;
+    esac
+  }
+  is_git_bash()    { [[ "$MSYSTEM" == MINGW* || "$MSYSTEM" == "MSYS" ]]; }
+  br()             { local n="${1:-1}"; for ((i=0;i<n;i++)); do printf "\n"; done; }
+  error()          { printf "❌ %s" "$1"; br; exit 1; }
+  command_exists() { command -v "$1" >/dev/null 2>&1; }
+fi
 
 OS=$(detect_os)
+
+# Constrói URL raw do GitHub: branches com / precisam de refs/heads/
+if [[ "${DOTFILES_REF_EFFECTIVE:-main}" == */* ]]; then
+  DOTFILES_RAW_REF="refs/heads/${DOTFILES_REF_EFFECTIVE:-main}"
+else
+  DOTFILES_RAW_REF="${DOTFILES_REF_EFFECTIVE:-main}"
+fi
 
 # Prioridade de resolução de arquivos auxiliares
 CANDIDATE_BASES=()
 if [[ -n "${DOTFILES_RAW_BASE:-}" ]]; then
   CANDIDATE_BASES+=("$DOTFILES_RAW_BASE")
 else
-  CANDIDATE_BASES+=("https://raw.githubusercontent.com/paulofachini/.dotfiles/${DOTFILES_REF_EFFECTIVE:-main}")
+  CANDIDATE_BASES+=("https://raw.githubusercontent.com/paulofachini/.dotfiles/$DOTFILES_RAW_REF")
 fi
 
 # Obtém um arquivo auxiliar do repositório
 fetch_repo_file() {
   local relpath="$1" dest base
-  if [[ -f "$SCRIPT_DIR/../$relpath" ]]; then
+  if [[ $_is_curl_pipe -eq 0 && -f "$SCRIPT_DIR/../$relpath" ]]; then
     printf '%s\n' "$SCRIPT_DIR/../$relpath"
     return 0
   fi
