@@ -5,15 +5,14 @@
 # Instala e configura automaticamente o ambiente de desenvolvimento completo:
 # - Dependências essenciais (git, zsh, curl, build-essential)
 # - Configuração de locale para pt_BR.UTF-8
-# - Oh My Zsh + Powerlevel10k theme
-# - Plugins: zsh-autosuggestions e zsh-syntax-highlighting
+# - Oh My Zsh (com plugins) + Powerlevel10k theme
 # - Symlinks para configurações personalizadas
 # - Detecção de ambiente Docker para comportamento adequado
 #
 # Uso: ./install.sh ou bash -c "$(curl -fsSL URL)"
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.9.0
+# Versão: 3.9.1
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | macOS: Homebrew
 # Plataformas: Linux/WSL (Ubuntu/Debian) | macOS

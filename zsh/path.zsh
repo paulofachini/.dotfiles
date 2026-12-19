@@ -9,7 +9,7 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.4.0
+# Versão: 1.4.1
 # Licença: MIT
 # =====================================================================================
 # Garante entradas únicas no PATH (evita duplicação em shells aninhados).
@@ -24,7 +24,6 @@ if [[ -d /opt/homebrew/bin ]]; then
   fi
 fi
 export ZSH="$HOME/.oh-my-zsh"
-export ZSH_CUSTOM_PLUGINS="$ZSH/custom/plugins"
 export EDITOR="code -w"
 
 # Configurações de locale (Linux / macOS)

@@ -15,7 +15,7 @@
 # Dependências: bash, scripts/utils.sh (zsh e gh são verificados, não exigidos)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.0.0
+# Versão: 1.0.1
 # Licença: MIT
 # =====================================================================================
 
@@ -85,15 +85,15 @@ else
 fi
 
 ZSH_CUSTOM_DIR="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
-if [ -d "$ZSH_CUSTOM_DIR/plugins/zsh-autosuggestions" ]; then
-    ok "Plugin zsh-autosuggestions"
+if [ -d "$HOME/.oh-my-zsh/plugins/zsh-autosuggestions" ]; then
+    ok "Plugin zsh-autosuggestions (OMZ)"
 else
-    fail "Plugin zsh-autosuggestions ausente"
+    fail "Plugin zsh-autosuggestions ausente no Oh My Zsh"
 fi
-if [ -d "$ZSH_CUSTOM_DIR/plugins/zsh-syntax-highlighting" ]; then
-    ok "Plugin zsh-syntax-highlighting"
+if [ -d "$HOME/.oh-my-zsh/plugins/zsh-syntax-highlighting" ]; then
+    ok "Plugin zsh-syntax-highlighting (OMZ)"
 else
-    fail "Plugin zsh-syntax-highlighting ausente"
+    fail "Plugin zsh-syntax-highlighting ausente no Oh My Zsh"
 fi
 if [ -d "$ZSH_CUSTOM_DIR/themes/powerlevel10k" ]; then
     ok "Tema Powerlevel10k"
