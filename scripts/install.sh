@@ -13,7 +13,7 @@
 # Uso: ./install.sh ou bash -c "$(curl -fsSL URL)"
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.8.3
+# Versão: 3.8.4
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | Windows: Git Bash (tar, powershell.exe), winget opcional
 # Plataformas: Linux/WSL (Ubuntu/Debian) | Windows/Git Bash | macOS
@@ -27,8 +27,9 @@ set -e # Encerra o script se um comando falhar
 # - "bash" (alguns ambientes)
 # - caminho para temp file em /tmp (curl | bash, ou Git Bash)
 # Em todos esses casos, não há utils.sh local disponível.
+# NOTA: não usar ! -t 0 pois também é verdadeiro em CI (GitHub Actions, etc.)
 _is_curl_pipe=0
-if [[ ! -t 0 ]] || [[ "${BASH_SOURCE[0]}" == "bash" ]] || [[ -z "${BASH_SOURCE[0]}" ]] || [[ ! -f "${BASH_SOURCE[0]}" ]] || [[ "$(dirname "${BASH_SOURCE[0]}" 2>/dev/null)" == "/tmp" ]]; then
+if [[ "${BASH_SOURCE[0]}" == "bash" ]] || [[ -z "${BASH_SOURCE[0]}" ]] || [[ ! -f "${BASH_SOURCE[0]}" ]] || [[ "$(dirname "${BASH_SOURCE[0]}" 2>/dev/null)" == "/tmp" ]]; then
   _is_curl_pipe=1
 fi
 

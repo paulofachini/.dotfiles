@@ -15,7 +15,7 @@
 # Uso: ./sync-deps.sh (chamado automaticamente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.2.0
+# Versão: 1.2.1
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | Windows: Git Bash, winget opcional
 # =====================================================================================
@@ -28,8 +28,9 @@ set -e
 # - "bash" (alguns ambientes)
 # - caminho para temp file em /tmp (curl | bash, ou Git Bash)
 # Em todos esses casos, não há utils.sh local disponível.
+# NOTA: não usar ! -t 0 pois também é verdadeiro em CI (GitHub Actions, etc.)
 _is_curl_pipe=0
-if [[ ! -t 0 ]] || [[ "${BASH_SOURCE[0]}" == "bash" ]] || [[ -z "${BASH_SOURCE[0]}" ]] || [[ ! -f "${BASH_SOURCE[0]}" ]] || [[ "$(dirname "${BASH_SOURCE[0]}" 2>/dev/null)" == "/tmp" ]]; then
+if [[ "${BASH_SOURCE[0]}" == "bash" ]] || [[ -z "${BASH_SOURCE[0]}" ]] || [[ ! -f "${BASH_SOURCE[0]}" ]] || [[ "$(dirname "${BASH_SOURCE[0]}" 2>/dev/null)" == "/tmp" ]]; then
   _is_curl_pipe=1
 fi
 
