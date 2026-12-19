@@ -3,14 +3,14 @@
 # 🔧 utils.sh - Funções utilitárias compartilhadas entre os scripts
 #
 # Fornece detecção de plataforma e utilitários comuns:
-# - Detecção de OS: Linux, macOS, Windows (Git Bash)
-# - Detecção de ambientes especiais: WSL, Docker, Git Bash
+# - Detecção de OS: Linux, macOS
+# - Detecção de ambientes especiais: WSL, Docker
 # - Funções auxiliares de output
 #
 # Uso: source scripts/utils.sh (chamado pelos outros scripts)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Maio 2026 | Atualizado: Dezembro 2026
-# Versão: 1.2.0
+# Versão: 1.3.0
 # Licença: MIT
 # =====================================================================================
 
@@ -18,12 +18,11 @@
 # 🖥️ Detecção de Sistema Operacional
 # =====================================================================================
 
-# Retorna a plataforma atual: "linux" | "macos" | "windows" | "unknown"
+# Retorna a plataforma atual: "linux" | "macos" | "unknown"
 detect_os() {
     case "$(uname -s)" in
         Linux*)  echo "linux"   ;;
         Darwin*) echo "macos"   ;;
-        MINGW*|MSYS*|CYGWIN*) echo "windows" ;;
         *)       echo "unknown" ;;
     esac
 }
@@ -31,11 +30,6 @@ detect_os() {
 # Retorna true se estiver rodando dentro do WSL
 is_wsl() {
     [[ -n "$WSL_DISTRO_NAME" ]] || grep -qi microsoft /proc/version 2>/dev/null
-}
-
-# Retorna true se estiver rodando dentro do Git Bash (Windows)
-is_git_bash() {
-    [[ "$MSYSTEM" == MINGW* || "$MSYSTEM" == "MSYS" ]]
 }
 
 # Retorna true se estiver rodando dentro de um container Docker

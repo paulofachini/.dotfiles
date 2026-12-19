@@ -11,7 +11,6 @@ The goal is to have a productive, beautiful, and easily replicable environment w
 | Platform                | Status       | Shell             |
 | ----------------------- | ------------ | ----------------- |
 | 🐧 Linux / WSL (Ubuntu) | ✅ Supported | `zsh` + Oh My Zsh |
-| 🪟 Windows (Git Bash)   | ✅ Supported | `zsh` + Oh My Zsh |
 | 🍎 macOS                | ✅ Supported | `zsh` + Oh My Zsh |
 
 ## ✨ Features
@@ -25,7 +24,7 @@ The goal is to have a productive, beautiful, and easily replicable environment w
 - **Main Commands**: Functions like `dotfiles_help`, `dotfiles_update`, `dotfiles_theme`, `dotfiles_ghtoken`, and `dotfiles_reload` to make maintenance and customization easier.
 - **GitHub CLI Integration**: Interactive `dotfiles_ghtoken` function to configure and validate GitHub tokens.
 - **Automated Testing via Docker**: Environment validation in a container to ensure everything works in a clean setup.
-- **Full Compatibility**: Optimized for WSL/Ubuntu, Windows (Git Bash), and macOS (with native zsh).
+- **Full Compatibility**: Optimized for WSL/Ubuntu and macOS (with native zsh).
 
 ---
 
@@ -37,15 +36,11 @@ Before you start, make sure you have:
 
 - **Nerd Font**: Install **[MesloLGS NF](https://github.com/romkatv/powerlevel10k?tab=readme-ov-file#meslo-nerd-font-patched-for-powerlevel10k)** and **set it as the default font** in your terminal.
 - **Linux / WSL (Ubuntu/Debian)**: run the installer in a Bash terminal. On other distros the script aborts with a message stating that support is limited.
-- **Windows**:
-  manually install Git for Windows with `winget install --id Git.Git -e --source winget`.
-- **Windows**:
-  run the installer in Git Bash started as Administrator, not in PowerShell.
 - **macOS**: run the installer in Terminal.app or iTerm2.
 
 ### ⚡️ One-Command Installation
 
-To set up a new environment, paste the command below into the correct terminal for your platform (Bash on Linux/WSL or Git Bash on Windows). On Windows, start Git Bash as Administrator before running it.
+To set up a new environment, paste the command below into the correct terminal for your platform (Bash on Linux/WSL or Terminal.app/iTerm2 on macOS).
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/main/scripts/install.sh)"
@@ -55,8 +50,6 @@ The installation script will:
 
 - **Linux / WSL (Ubuntu)**:
   installs dependencies from the `os/linux/Aptfile` manifest using `apt` (including `fastfetch`), configures `pt_BR.UTF-8` locale, installs GitHub CLI, and sets `zsh` as default shell. On other distros, the script aborts with a message stating that support is limited to Ubuntu/Debian.
-- **Windows (Git Bash)**:
-  installs `zsh` automatically (requires running as Administrator) and installs GitHub CLI.
 - **macOS**:
   installs and configures Homebrew (if needed), installs dependencies from the `os/macos/Brewfile` manifest via `brew bundle` (including GitHub CLI), uses native macOS `zsh`, and sets as default shell.
 - **All Platforms**:
@@ -68,26 +61,6 @@ In non-interactive runs (no TTY), the default Clean theme is applied automatical
 
 ```bash
 DOTFILES_THEME=2 bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/main/scripts/install.sh)"
-```
-
-### 🪟 Setting Up the ZSH with Git Bash Profile in Windows Terminal
-
-After the one-command installation is complete, add the new profile manually in Windows Terminal:
-
-- Open Windows Terminal.
-- Click the dropdown arrow on the top bar and open Settings, or press `Ctrl + ,`.
-- In the left sidebar, click add a new profile.
-- Create an empty profile.
-- Fill in the fields below and save.
-
-```json
-{
-  "commandline": "C:\\Program Files\\Git\\usr\\bin\\zsh.exe -l",
-  "elevate": true,
-  "icon": "C:\\Program Files\\Git\\mingw64\\share\\git\\git-for-windows.ico",
-  "name": "ZSH with Git Bash",
-  "startingDirectory": "%USERPROFILE%"
-}
 ```
 
 ---
@@ -225,11 +198,11 @@ zsh reads `~/.zshenv` on **every** invocation — login, non-login, interactive 
 - **`zsh/.zshenv`**: generic, lightweight environment variables, linked to `~/.zshenv`;
 - **`~/.zshenv.local`**: machine-specific settings (certificates, tokens, internal paths). It is not versioned and is loaded by `~/.zshenv`. Use `zsh/.zshenv.local.example` as a template and set permissions to `600`.
 
-### 🔗 Managing Symlinks with `os/<platform>/symlinks.conf`
+### 🔗 Managing Symlinks with `os/common/symlinks.conf`
 
 **File format:**
 
-Each platform has its own symlinks file inside the `os/` folder: `os/linux/symlinks.conf`, `os/windows/symlinks.conf`, `os/macos/symlinks.conf`. The `restore.sh` script automatically detects the OS and uses the correct file.
+The common symlinks file for all platforms is at `os/common/symlinks.conf`. The `restore.sh` script uses this file for Linux and macOS.
 
 Each line represents a symlink and follows the format:
 
@@ -245,7 +218,7 @@ You can add other files following this pattern. Comments (lines starting with `#
 **Practical Example: Adding your `.gitconfig`**
 
 1. **Create the file** inside your repository. For example, you can create a `git` folder and put your config file there: `~/.dotfiles/git/.gitconfig`.
-2. **Add the entry** in `os/linux/symlinks.conf`:
+2. **Add the entry** in `os/common/symlinks.conf`:
 
    ```text
    zsh/.zshrc .zshrc
@@ -352,20 +325,17 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 │   └── .gitconfig.local.example → Template for local Git settings (not versioned).
 ├── os/
 │   ├── common/                  → Configurations common to all platforms.
-│   │   └── symlinks.conf        → Shared symlinks (Linux/macOS/Windows).
+│   │   └── symlinks.conf        → Shared symlinks (Linux/macOS).
 │   ├── linux/                   → Linux/WSL-specific configurations.
 │   │   ├── .wslconfig_desktop   → WSL Desktop settings.
 │   │   ├── .wslconfig_note      → WSL Notebook settings.
 │   │   └── Aptfile              → apt package manifest for Ubuntu/Debian.
-│   ├── windows/                 → Windows-specific configurations (Git Bash).
 │   └── macos/                   → macOS-specific configurations.
 │       └── Brewfile             → Homebrew package manifest, used by install.sh.
 ├── scripts/
 │   ├── banner.sh                → Shows a custom welcome message.
 │   ├── dotdoctor.sh             → Environment diagnostic (read-only).
 │   ├── install.sh               → Main installation script (auto-detects OS).
-│   ├── install-zsh-gitbash.sh   → Installs zsh via MSYS2 packages in Git Bash (Windows).
-│   ├── messages.sh              → Helper messages displayed at the end of installation.
 │   ├── restore.sh               → Script to restore and create symlinks in `$HOME`.
 │   ├── select-theme.sh          → Script to select the Powerlevel10k theme.
 │   ├── test.sh                  → Automated tests to validate installation.
@@ -391,7 +361,7 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 ├── .gitignore                   → Local files that are not versioned.
 ├── .editorconfig                → Code style config (2-space indent, LF, UTF-8).
 ├── .github/
-│   └── workflows/ci.yml         → CI: lint (shellcheck), Bash/Zsh syntax, and installation in Linux/macOS/Windows matrix.
+│   └── workflows/ci.yml         → CI: lint (shellcheck), Bash/Zsh syntax, and installation in Linux/macOS matrix.
 ├── Dockerfile                   → Dockerfile for automated tests in isolated environment.
 ├── Makefile                     → Development targets (lint, test, install, ci, clean).
 ├── images/                      → Images used in this README.
@@ -451,10 +421,9 @@ All `.sh` scripts pass `shellcheck` with no warnings. The lint runs:
 
 ### CI Matrix
 
-The pipeline (`.github/workflows/ci.yml`) runs on three platforms:
+The pipeline (`.github/workflows/ci.yml`) runs on two platforms:
 - **Linux** (`ubuntu-latest`): syntax + shellcheck + full Docker installation + tests
 - **macOS** (`macos-latest`): syntax + shellcheck + native installation (Homebrew)
-- **Windows** (`windows-latest`): Zsh installation via MSYS2 in Git Bash
 
 ---
 

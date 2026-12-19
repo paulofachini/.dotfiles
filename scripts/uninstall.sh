@@ -17,7 +17,7 @@
 # Dependências: bash, scripts/utils.sh
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.0.0
+# Versão: 1.1.0
 # Licença: MIT
 # =====================================================================================
 
@@ -28,8 +28,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/utils.sh"
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
-OS=$(detect_os)
-CONFIG_FILE="$DOTFILES_DIR/os/${OS}/symlinks.conf"
+# Usa o manifesto comum (idêntico para Linux e macOS)
+CONFIG_FILE="$DOTFILES_DIR/os/common/symlinks.conf"
 
 ASSUME_YES=0
 REMOVE_DOTFILES=0
