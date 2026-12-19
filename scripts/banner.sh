@@ -10,17 +10,17 @@
 # Uso: ./banner.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.1.0
+# Versão: 1.2.0
 # Licença: MIT
 # Dependências: bash, zsh
 # =====================================================================================
 
 # Cores utilizadas
-RESET='\033[0m'
-BOLD='\033[1m'
-VERDE='\033[38;2;0;255;0m'
-AMARELO='\033[38;2;255;255;0m'
-AZUL='\033[38;2;29;85;166m'
+RESET=$'\033[0m'
+BOLD=$'\033[1m'
+VERDE=$'\033[38;2;0;255;0m'
+AMARELO=$'\033[38;2;255;255;0m'
+AZUL=$'\033[38;2;29;85;166m'
 
 
 # Função auxiliar para aplicar gradiente arco-íris em um texto
