@@ -131,28 +131,31 @@ The final summary shows `✅`/`⚠️`/`❌` and the script exits with code 1 on
 
 ### 🖌️ Selecting a Predefined Theme
 
-To choose one of the predefined `.dotfiles` themes, run:
+To choose a theme, run:
 
 ```shell
 dotfiles_theme
 ```
 
-This command will open an interactive selector where you can choose from the available themes:
+This command opens an interactive selector with:
 
-- **🧼 Clean**: Clean and minimal look.
-- **🌑 Darkest**: Dark theme.
-- **🌈 Rainbow**: Colorful theme.
+- **Pre-existing themes**: **🧼 Clean** (default), **🌈 Rainbow**, **🌑 Darkest**, and **🌒 Darkest V2**.
+- **Local themes**: themes saved by you in `~/.dotfiles-themes` (when present).
+- **Customization**: option `[0]` to configure your own theme with `p10k configure`; press `Esc` to cancel without changing the current theme.
 
-After selecting a theme, the script will generate the required `.p10k.zsh` file with the corresponding settings.
-
-### ✏️ Creating Your Own Powerlevel10k Theme
-
-If you don't want any of the available themes, you can create your own.
-To do this, use the Powerlevel10k command by running in the terminal:
+You can also choose by menu number or theme slug (e.g., `clean`, `rainbow`, `darkest`, `darkest-v2`), including via `DOTFILES_THEME`:
 
 ```shell
-p10k configure
+DOTFILES_THEME=darkest-v2 ./scripts/install.sh
 ```
+
+After selecting a theme, the script generates the required `zsh/.p10k.zsh` file with the corresponding settings.
+
+### ✏️ Creating Your Own Theme
+
+In the `dotfiles_theme` menu, choose `[0] - 🛠️ Personalizar o seu próprio tema` to open the Powerlevel10k configurator (`p10k configure`).
+
+The script runs the configurator in an isolated subprocess, validates the result, and automatically reverts any changes the wizard makes to `~/.zshrc` (the instant prompt and `.p10k.zsh` loading are already configured by the repository). At the end, you can save the theme to `~/.dotfiles-themes/` to reuse it from the menu; this directory lives outside the repository and is preserved across updates.
 
 ---
 
@@ -341,9 +344,12 @@ This avoids ambiguity and ensures the installer fetches helper scripts from the 
 │   ├── .zshenv                  → Environment variables for every zsh invocation.
 │   ├── .zshenv.local.example    → Template for local settings (not versioned).
 │   ├── .zshrc.local.example     → Template for local interactive-shell settings.
-│   ├── .p10k-clean.zsh          → Powerlevel10k theme (clean look).
-│   ├── .p10k-darkest.zsh        → Powerlevel10k theme (dark look).
-│   ├── .p10k-rainbow.zsh        → Powerlevel10k theme (colorful look).
+│   ├── themes/                  → Pre-existing Powerlevel10k themes.
+│   │   ├── .p10k-clean.zsh      → Powerlevel10k theme (clean look).
+│   │   ├── .p10k-rainbow.zsh    → Powerlevel10k theme (colorful look).
+│   │   ├── .p10k-darkest.zsh    → Powerlevel10k theme (dark look).
+│   │   ├── .p10k-darkest-v2.zsh → Powerlevel10k theme (dark detailed look).
+│   │   └── themes.conf          → Pre-existing themes manifest.
 │   ├── .zshrc                   → Entry point that loads all other modules.
 │   ├── aliases.zsh              → Aliases for Git, Docker, Node/NPM.
 │   ├── functions.zsh            → Custom functions (like `dotupdate`).

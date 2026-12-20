@@ -131,28 +131,31 @@ O resumo final mostra `✅`/`⚠️`/`❌` e o script sai com código 1 apenas q
 
 ### 🖌️ Selecionando um dos Temas pré-definidos
 
-Para escolher um dos temas pré-definidos do `.dotfiles`, execute o seguinte comando:
+Para escolher um tema, execute o seguinte comando:
 
 ```shell
 dotfiles_theme
 ```
 
-Este comando abrirá um seletor interativo onde você poderá escolher entre os temas disponíveis:
+Este comando abrirá um seletor interativo com:
 
-- **🧼 Clean**: Visual limpo e minimalista.
-- **🌑 Darkest**: Tema escuro.
-- **🌈 Rainbow**: Tema colorido.
+- **Temas pré-existentes**: **🧼 Clean** (padrão), **🌈 Rainbow**, **🌑 Darkest** e **🌒 Darkest V2**.
+- **Temas locais**: temas salvos por você em `~/.dotfiles-themes` (quando existirem).
+- **Personalização**: opção `[0]` para configurar o seu próprio tema com o `p10k configure`; pressione `Esc` para cancelar sem alterar o tema atual.
 
-Após selecionar o tema, o script irá gerar o arquivo `.p10k.zsh` necessário com as configurações correspondentes.
-
-### ✏️ Criando o seu próprio tema com o Powerlevel10k
-
-Caso você não queira nenhum dos temas disponíveis, você pode criar o seu próprio tema.
-Para isso utilize o comando do próprio Powerlevel10k, executando no terminal:
+Também é possível escolher pelo número do menu ou pelo slug do tema (ex.: `clean`, `rainbow`, `darkest`, `darkest-v2`), inclusive via `DOTFILES_THEME`:
 
 ```shell
-p10k configure
+DOTFILES_THEME=darkest-v2 ./scripts/install.sh
 ```
+
+Após selecionar o tema, o script irá gerar o arquivo `zsh/.p10k.zsh` necessário com as configurações correspondentes.
+
+### ✏️ Criando o seu próprio tema
+
+No menu do `dotfiles_theme`, escolha a opção `[0] - 🛠️ Personalizar o seu próprio tema` para abrir o configurador do Powerlevel10k (`p10k configure`).
+
+O script executa o configurador em um subprocesso isolado, valida o resultado e reverte automaticamente alterações feitas no `~/.zshrc` pelo wizard (o instant prompt e o carregamento do `.p10k.zsh` já estão configurados pelo repositório). Ao final, você pode salvar o tema em `~/.dotfiles-themes/` para reutilizá-lo no menu; essa pasta fica fora do repositório e é preservada nas atualizações.
 
 ---
 
@@ -341,9 +344,12 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 │   ├── .zshenv                  → Variáveis de ambiente para toda invocação do zsh.
 │   ├── .zshenv.local.example    → Modelo para configurações locais (não versionadas).
 │   ├── .zshrc.local.example     → Modelo para configurações locais do shell interativo.
-│   ├── .p10k-clean.zsh          → Tema Powerlevel10k (visual limpo).
-│   ├── .p10k-darkest.zsh        → Tema Powerlevel10k (visual escuro).
-│   ├── .p10k-rainbow.zsh        → Tema Powerlevel10k (visual colorido).
+│   ├── themes/                  → Temas Powerlevel10k pré-existentes.
+│   │   ├── .p10k-clean.zsh      → Tema Powerlevel10k (visual limpo).
+│   │   ├── .p10k-rainbow.zsh    → Tema Powerlevel10k (visual colorido).
+│   │   ├── .p10k-darkest.zsh    → Tema Powerlevel10k (visual escuro).
+│   │   ├── .p10k-darkest-v2.zsh → Tema Powerlevel10k (visual escuro e detalhado).
+│   │   └── themes.conf          → Manifesto dos temas pré-existentes.
 │   ├── .zshrc                   → Ponto de entrada que carrega todos os outros módulos.
 │   ├── aliases.zsh              → Aliases para Git, Docker, Node/NPM.
 │   ├── functions.zsh            → Funções customizadas (como `dotupdate`).

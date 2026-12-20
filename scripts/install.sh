@@ -12,7 +12,7 @@
 # Uso: ./install.sh ou bash -c "$(curl -fsSL URL)"
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.9.2
+# Versão: 3.9.3
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | macOS: Homebrew
 # Plataformas: Linux/WSL (Ubuntu/Debian) | macOS
@@ -168,7 +168,7 @@ fi
 chmod +x "$DOTFILES_DIR/scripts/"*.sh
 
 # Seleciona o tema do Powerlevel10k apenas se ainda não houver tema aplicado.
-# DOTFILES_THEME (1|2|3) é encaminhado como argumento, valendo também no
+# DOTFILES_THEME (número do menu ou slug) é encaminhado como argumento, valendo também no
 # terminal interativo; sem a variável, o select-theme.sh decide (menu com TTY,
 # padrão sem TTY). Temas já aplicados são preservados.
 if [ ! -f "$DOTFILES_DIR/zsh/.p10k.zsh" ]; then
@@ -205,5 +205,5 @@ fi
 # Verifica se o arquivo .p10k.zsh foi criado corretamente
 if [ ! -f "$DOTFILES_DIR/zsh/.p10k.zsh" ]; then
     printf "⚠️ Arquivo .p10k.zsh não encontrado, restaurando arquivo padrão."; br
-    cp "$DOTFILES_DIR/zsh/.p10k-clean.zsh" "$DOTFILES_DIR/zsh/.p10k.zsh"
+    cp "$DOTFILES_DIR/zsh/themes/.p10k-clean.zsh" "$DOTFILES_DIR/zsh/.p10k.zsh"
 fi

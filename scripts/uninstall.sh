@@ -17,7 +17,7 @@
 # Dependências: bash, scripts/utils.sh
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.1.0
+# Versão: 1.1.1
 # Licença: MIT
 # =====================================================================================
 
@@ -127,7 +127,7 @@ done
 # 2. Tema customizado: avisa antes (vive dentro do repositório)
 P10K_CUSTOM="$DOTFILES_DIR/zsh/.p10k.zsh"
 if [ "$REMOVE_DOTFILES" = "1" ] && [ -f "$P10K_CUSTOM" ] \
-    && ! cmp -s "$P10K_CUSTOM" "$DOTFILES_DIR/zsh/.p10k-clean.zsh"; then
+    && ! cmp -s "$P10K_CUSTOM" "$DOTFILES_DIR/zsh/themes/.p10k-clean.zsh"; then
     printf "⚠️ Há um tema customizado em %s que será perdido com --dotfiles.\n" "$P10K_CUSTOM"
     printf "   Faça backup antes, ex.: cp %s ~/.p10k.zsh.custom.bak\n" "$P10K_CUSTOM"
 fi

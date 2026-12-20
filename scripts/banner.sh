@@ -10,7 +10,7 @@
 # Uso: ./banner.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.2.0
+# Versão: 1.3.0
 # Licença: MIT
 # Dependências: bash, zsh
 # =====================================================================================
@@ -28,7 +28,7 @@ apply_rainbow_gradient() {
   local text="$1"
   local length=${#text}
   local i
-  
+
   # Cores do arco-íris em RGB
   local -a rainbow_rgb=(
     "255 0 0"       # Vermelho
@@ -39,26 +39,26 @@ apply_rainbow_gradient() {
     "75 0 130"      # Índigo/Violeta
     "148 0 211"     # Violeta/Roxo
   )
-  
+
   local num_colors=${#rainbow_rgb[@]}
-  
+
   for (( i=0; i<length; i++ )); do
     local color_pos_scaled=$((i * (num_colors - 1) * 100 / (length - 1)))
     local color_index=$((color_pos_scaled / 100))
     local next_index=$((color_index + 1))
-    
+
     if [[ $next_index -ge $num_colors ]]; then
       next_index=$((num_colors - 1))
     fi
-    
+
     read -r r1 g1 b1 <<< "${rainbow_rgb[$color_index]}"
     read -r r2 g2 b2 <<< "${rainbow_rgb[$next_index]}"
-    
+
     local ratio=$((color_pos_scaled - color_index * 100))
     local r=$(((r1 * (100 - ratio) + r2 * ratio) / 100))
     local g=$(((g1 * (100 - ratio) + g2 * ratio) / 100))
     local b=$(((b1 * (100 - ratio) + b2 * ratio) / 100))
-    
+
     printf "\033[38;2;%d;%d;%dm%s" "$r" "$g" "$b" "${text:$i:1}"
   done
   printf "%s" "$RESET"
@@ -111,9 +111,10 @@ ascii_art=(
 
 print_text() {
   printfrg_bold "...está configurado e pronto para uso! 🎉"; br 2
-  printf "Antes de começar, dê uma olhada nos diretórios e arquivos %szsh%s, %sgit%s e %sos%s\n" "$AMARELO" "$RESET" "$AMARELO" "$RESET" "$AMARELO" "$RESET"
-  printf "neles você pode ajustar aliases, plugins, variáveis de ambiente, entre outros\n"
-  printf "e para obter ajuda sobre os comandos, execute: %sdotfiles_help%s\n\n" "$VERDE" "$RESET"
+  printf "Antes de começar, dê uma olhada nos diretórios e arquivos %sagents%s, %szsh%s, %sgit%s e %sos%s\n" "$AMARELO" "$RESET" "$AMARELO" "$RESET" "$AMARELO" "$RESET" "$AMARELO" "$RESET"
+  printf "neles você pode ajustar aliases, plugins, variáveis de ambiente, entre outros.\n"
+  printf "Para obter ajuda sobre os comandos, execute: %sdotfiles_help%s\n" "$VERDE" "$RESET"
+  printf "e para personalizar o seu próprio tema, execute: %sdotfiles_theme%s\n\n" "$VERDE" "$RESET"
   printf "%sLinks úteis:%s\n" "$BOLD" "$RESET"
   printf "  • 📚 Repositório: %shttps://github.com/paulofachini/.dotfiles%s\n" "$AZUL" "$RESET"
   printf "  • 🐙 GitHub: %shttps://github.com/paulofachini%s\n" "$AZUL" "$RESET"
