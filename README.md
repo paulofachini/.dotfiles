@@ -17,7 +17,7 @@ O objetivo é ter um ambiente produtivo, bonito e facilmente replicável com um 
 
 - **Instalação Automatizada**: Um único comando para configurar todo o ambiente.
 - **Tema Powerlevel10k**: Altamente customizável, com seleção interativa de temas e excelente performance.
-- **Plugins Essenciais**: `zsh-autosuggestions` e `zsh-syntax-highlighting` instalados automaticamente.
+- **Plugins Essenciais**: `zsh-autosuggestions` e `zsh-syntax-highlighting` ativados via `plugins=()` do Oh My Zsh (já incluídos no próprio OMZ, sem clones externos).
 - **Estrutura Modular**: Configurações separadas para `aliases`, `funções`, `path` e `linguagens`.
 - **Atualizações Fáceis**: Comando `dotfiles_update` para sincronizar suas configurações com o repositório.
 - **Configurações Locais**: Suporte para `.zshrc.local` (configurações privadas de shells interativos) e `.zshenv.local` (variáveis de ambiente disponíveis em toda invocação do zsh), ambos não versionados.
@@ -53,7 +53,7 @@ O script de instalação fará o seguinte:
 - **macOS**:
   instala e configura Homebrew (se necessário), instala as dependências do manifesto `os/macos/Brewfile` via `brew bundle` (incluindo GitHub CLI), usa o `zsh` nativo do macOS e define como shell padrão.
 - **Todas as Plataformas**:
-  instala Oh My Zsh, plugins, tema Powerlevel10k, clona/atualiza `~/.dotfiles` e cria os symlinks de configuração.
+  instala Oh My Zsh (com os plugins `zsh-autosuggestions` e `zsh-syntax-highlighting`), tema Powerlevel10k, clona/atualiza `~/.dotfiles` e cria os symlinks de configuração.
 
 Ao final, **reinicie seu terminal** para que todas as mudanças tenham efeito.
 
@@ -275,7 +275,7 @@ Para garantir que os scripts de instalação funcionem corretamente em um ambien
 
 - ✅ **Links simbólicos**: Verifica se todos os .dotfiles estão corretamente linkados para o diretório `$HOME`
 - ✅ **Carregamento do Zsh**: Testa se o shell Zsh consegue carregar todas as configurações sem erros
-- ✅ **Plugins instalados**: Confirma que os plugins `zsh-autosuggestions` e `zsh-syntax-highlighting` estão presentes
+- ✅ **Plugins do Oh My Zsh**: Confirma que os plugins `zsh-autosuggestions` e `zsh-syntax-highlighting` estão presentes no núcleo do Oh My Zsh (e que não há clones legados em `custom/plugins`)
 
 - **Construa a imagem Docker:**
   Na raiz do projeto, execute o comando para criar a imagem de teste.
@@ -353,7 +353,7 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 │   ├── functions.zsh            → Funções customizadas (como `dotupdate`).
 │   ├── languages.zsh            → Node/NVM, Python/pyenv, Go.
 │   ├── path.zsh                 → Variáveis de ambiente e PATH.
-│   ├── plugins.zsh              → Oh My Zsh + plugins externos.
+│   ├── plugins.zsh              → Oh My Zsh + plugins nativos.
 │   ├── setup.zsh                → Configurações do Powerlevel10k, histórico e autocompletion.
 │   └── theme.zsh                → Define e carrega o tema Powerlevel10k.
 ├── .dockerignore                → Arquivos excluídos do contexto de build Docker.

@@ -11,7 +11,7 @@
 # Uso: ./select-theme.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.1.1
+# Versão: 1.1.2
 # Licença: MIT
 # Dependências: bash
 # =====================================================================================
@@ -22,9 +22,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 ZSH_DIR="$DOTFILES_DIR/zsh"
 
-BOLD='\033[1m'
-RESET='\033[0m'
-BLUE='\033[38;2;29;85;166m'
+BOLD=$'\033[1m'
+RESET=$'\033[0m'
+BLUE=$'\033[38;2;29;85;166m'
 
 CLEAN="🧼 Clean (padrão)"
 DARKEST="🌑 Darkest"

@@ -5,14 +5,14 @@
 # Executa testes completos para validar a instalação dos .dotfiles:
 # - Verificação de symlinks criados corretamente
 # - Teste de carregamento do Zsh sem erros
-# - Validação da presença de plugins instalados
+# - Validação da presença dos plugins do Oh My Zsh
 # - Relatórios detalhados de sucesso/falha
 # - Aceita temas customizados do Powerlevel10k (arquivos válidos)
 #
 # Uso: ./test.sh (executado automaticamente pelo Docker)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 2.3.0
+# Versão: 2.4.0
 # Licença: MIT
 # Dependências: zsh, git, scripts/utils.sh
 # =====================================================================================
@@ -84,13 +84,17 @@ check_zsh() {
     printf "✅ Zsh OK"; br
 }
 
-# Função para verificar plugins
+# Função para verificar plugins do Oh My Zsh
 check_plugins() {
     printf "🧩 Verificando plugins..."; br
     plugins=("zsh-autosuggestions" "zsh-syntax-highlighting")
     for plugin in "${plugins[@]}"; do
-        if [ ! -d "$ZSH_CUSTOM/plugins/$plugin" ]; then
-            printf "❌ Plugin não encontrado: %s\n" "$plugin"
+        if [ ! -d "$HOME/.oh-my-zsh/plugins/$plugin" ]; then
+            printf "❌ Plugin não encontrado no Oh My Zsh: %s\n" "$plugin"
+            exit 1
+        fi
+        if [ -d "$ZSH_CUSTOM/plugins/$plugin" ]; then
+            printf "⚠️ Clone legado em custom/plugins sombreia o plugin do Oh My Zsh: %s\n" "$plugin"
             exit 1
         fi
         printf "✅ Plugin OK: %s\n" "$plugin"

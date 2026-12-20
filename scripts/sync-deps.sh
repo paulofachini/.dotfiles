@@ -4,8 +4,7 @@
 #
 # Instala/atualiza apenas as dependências do sistema e ferramentas de desenvolvimento:
 # - Pacotes do sistema (apt no Linux, brew no macOS)
-# - Oh My Zsh
-# - Plugins Zsh (autosuggestions, syntax-highlighting)
+# - Oh My Zsh (inclui os plugins autosuggestions e syntax-highlighting)
 # - Tema Powerlevel10k
 # - GitHub CLI, Git LFS, locale, etc.
 #
@@ -15,7 +14,7 @@
 # Uso: ./sync-deps.sh (chamado automaticamente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.3.0
+# Versão: 1.4.0
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | macOS: Homebrew
 # =====================================================================================
@@ -273,32 +272,9 @@ if [[ "$OS" == "linux" ]]; then
     fi
 fi
 
-# Plugins Zsh
+# Tema Powerlevel10k
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
-PLUGINS_DIR="$ZSH_CUSTOM/plugins"
 THEMES_DIR="$ZSH_CUSTOM/themes"
-
-# zsh-autosuggestions
-if [ ! -d "$PLUGINS_DIR/zsh-autosuggestions" ]; then
-    printf "🧩 Instalando o plugin zsh-autosuggestions..."; br
-  if ! git clone https://github.com/zsh-users/zsh-autosuggestions "$PLUGINS_DIR/zsh-autosuggestions" >/dev/null 2>&1; then
-    error "Falha ao clonar o plugin zsh-autosuggestions."
-  fi
-    printf "✅ zsh-autosuggestions instalado com sucesso."; br
-else
-    printf "✅ zsh-autosuggestions já está instalado."; br
-fi
-
-# zsh-syntax-highlighting
-if [ ! -d "$PLUGINS_DIR/zsh-syntax-highlighting" ]; then
-    printf "🧩 Instalando o plugin zsh-syntax-highlighting..."; br
-  if ! git clone https://github.com/zsh-users/zsh-syntax-highlighting "$PLUGINS_DIR/zsh-syntax-highlighting" >/dev/null 2>&1; then
-    error "Falha ao clonar o plugin zsh-syntax-highlighting."
-  fi
-    printf "✅ zsh-syntax-highlighting instalado com sucesso."; br
-else
-    printf "✅ zsh-syntax-highlighting já está instalado."; br
-fi
 
 # Powerlevel10k
 if [ ! -d "$THEMES_DIR/powerlevel10k" ]; then

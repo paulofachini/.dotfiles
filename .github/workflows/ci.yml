@@ -7,7 +7,7 @@
 # Uso: executado automaticamente em push para main e em pull request para main.
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 2.2.0
+# Versão: 2.2.1
 # Licença: MIT
 # =====================================================================================
 
@@ -99,8 +99,8 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           zsh --version
-          ls -la ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
-          ls -la ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
+          ls -la ~/.oh-my-zsh/plugins/zsh-autosuggestions
+          ls -la ~/.oh-my-zsh/plugins/zsh-syntax-highlighting
           ls -la ~/.oh-my-zsh/custom/themes/powerlevel10k
           brew list --formula | grep -E "python@3.12|nvm|git-lfs"
         shell: bash
