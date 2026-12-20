@@ -30,7 +30,6 @@ git/.gitconfig.local.example text eol=lf
 zsh/.zshrc.local.example text eol=lf
 zsh/.zshenv.local.example text eol=lf
 os/linux/.wslconfig_desktop text eol=lf
-os/linux/.wslconfig_note text eol=lf
 
 # Common binary assets: never modify line endings.
 *.png binary

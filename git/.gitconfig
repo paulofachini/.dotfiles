@@ -44,7 +44,7 @@
 	c = "!f() { a=\"\"; if [ \"$1\" = \"-a\" ]; then a=\"-a\"; shift; fi; if [ $# -eq 0 ]; then git commit $a; elif [ \"$1\" = \"-m\" ]; then git commit $a \"$@\"; else git commit $a -m \"$@\"; fi; }; f"
 	co = !git checkout
 	cm = !git checkout main
-    s = !git status -s
+  s = !git status -s
 	st = !git status
 	ac = !git add . && git commit -m
 	ca = !git commit --amend --no-edit
@@ -52,10 +52,10 @@
 	fp = !git push --force-with-lease
 	fpm = !git push --force-with-lease origin main
 	ls = !git log --pretty=format:'%C(blue)%h%C(red)%d %C(white)%s %C(cyan)[%cn] %C(green)%cr'
-    lg = !git log --all --decorate --oneline --graph
-    hist = !git log --pretty=format:\"%h %ad | %s%d [%an]\" --graph --date=short
+  lg = !git log --all --decorate --oneline --graph
+  hist = !git log --pretty=format:\"%h %ad | %s%d [%an]\" --graph --date=short
 	rmb = "!git fetch --prune; gone=$(git for-each-ref --format='%(refname:short) %(upstream:track) %(HEAD)' refs/heads | awk '$2==\"[gone]\" && $3!=\"*\" {print $1}'); atual=$(git for-each-ref --format='%(refname:short) %(upstream:track) %(HEAD)' refs/heads | awk '$2==\"[gone]\" && $3==\"*\" {print $1}'); if [ -n \"$atual\" ]; then echo \"Aviso: a branch atual '$atual' está gone, mas não pode ser excluída com checkout nela; troque de branch e rode 'git rmb' novamente.\"; fi; if [ -n \"$gone\" ]; then echo \"$gone\" | while read -r b; do git branch -D \"$b\"; done; elif [ -z \"$atual\" ]; then echo 'Nenhuma branch local com upstream excluído encontrada.'; fi"
-  clean = "!git branch --merged | grep -vE '^\\*|main' | xargs -r git branch -d"
+  cleanup = "!git branch --merged | grep -vE '^\\*|main' | xargs -r git branch -d"
 	update = !git fetch origin && git merge origin/main
 	b = !git branch
 	ba = !git branch -a

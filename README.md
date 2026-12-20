@@ -242,13 +242,10 @@ dotfiles_reload
 
 ### ⚙️ Configurações do WSL (`.wslconfig`)
 
-Os arquivos `os/linux/.wslconfig_desktop` e `os/linux/.wslconfig_note` controlam memória, CPUs e swap do WSL2. Eles ficam **fora** do `$HOME` do WSL — o `.wslconfig` vive na pasta do usuário no Windows —, por isso não podem ser criados como symlinks pelo `restore.sh` e precisam ser copiados manualmente:
+O arquivo `os/linux/.wslconfig_desktop` controla memória, CPUs e swap do WSL2. Ele fica **fora** do `$HOME` do WSL — o `.wslconfig` vive na pasta do usuário no Windows —, por isso não pode ser criado como symlink pelo `restore.sh` e precisa ser copiado manualmente:
 
 ```shell
-# Escolha a variante adequada à sua máquina
 cp ~/.dotfiles/os/linux/.wslconfig_desktop "/mnt/c/Users/$USER/.wslconfig"
-# ou
-cp ~/.dotfiles/os/linux/.wslconfig_note "/mnt/c/Users/$USER/.wslconfig"
 ```
 
 Depois reinicie o WSL (`wsl --shutdown` no PowerShell) para aplicar as alterações. O `install.sh` exibe esse aviso automaticamente quando detecta WSL e não encontra `.wslconfig` no perfil do Windows.
@@ -327,8 +324,7 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 │   ├── common/                  → Configurações comuns a todas as plataformas.
 │   │   └── symlinks.conf        → Symlinks compartilhados (Linux/macOS).
 │   ├── linux/                   → Configurações específicas do Linux/WSL.
-│   │   ├── .wslconfig_desktop   → Configurações do WSL do Desktop.
-│   │   ├── .wslconfig_note      → Configurações do WSL do Notebook.
+│   │   ├── .wslconfig_desktop   → Configurações do WSL2 (memória, CPUs e swap).
 │   │   └── Aptfile              → Manifesto de pacotes apt do Ubuntu/Debian.
 │   └── macos/                   → Configurações específicas do macOS.
 │       └── Brewfile             → Manifesto de pacotes do Homebrew, usado pelo install.sh.

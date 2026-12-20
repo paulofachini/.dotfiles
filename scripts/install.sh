@@ -12,7 +12,7 @@
 # Uso: ./install.sh ou bash -c "$(curl -fsSL URL)"
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.9.1
+# Versão: 3.9.2
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | macOS: Homebrew
 # Plataformas: Linux/WSL (Ubuntu/Debian) | macOS
@@ -197,9 +197,8 @@ if [[ "$OS" == "linux" ]] && grep -qi microsoft /proc/version 2>/dev/null \
   fi
   if [[ -n "$_wsl_profile" && -d "$_wsl_profile" && ! -f "$_wsl_profile/.wslconfig" ]]; then
     br
-    printf "⚙️ Para ajustar memória/CPU do WSL2, copie um dos arquivos para o seu perfil do Windows:\n"
+    printf "⚙️ Para ajustar memória/CPU do WSL2, copie o arquivo para o seu perfil do Windows:\n"
     printf "   cp ~/.dotfiles/os/linux/.wslconfig_desktop \"%s/.wslconfig\"\n" "$_wsl_profile"
-    printf "   (alternativas: .wslconfig_desktop | .wslconfig_note — veja a seção de estrutura do README)\n"
   fi
 fi
 
