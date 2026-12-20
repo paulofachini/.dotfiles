@@ -255,7 +255,7 @@ Depois reinicie o WSL (`wsl --shutdown` no PowerShell) para aplicar as alteraç�
 As instruções são carregadas em camadas e **combinadas** pelo OpenCode:
 
 - `~/.config/opencode/AGENTS.md`: instruções globais da máquina (normalmente da empresa). **Não são alteradas por este projeto.**
-- `~/AGENTS.md`: suas preferências pessoais, vindas de `global/AGENTS.md`.
+- `~/AGENTS.md`: suas preferências pessoais, vindas de `agents/AGENTS.md`.
 - `AGENTS.md`: regras específicas deste repositório.
 
 A skill `diretrizes-codificacao` fica em `~/.agents/skills/diretrizes-codificacao/` e é descoberta automaticamente pelo OpenCode.
@@ -314,7 +314,7 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 ```text
 .dotfiles/
 ├── AGENTS.md                    → Regras específicas deste repositório para agentes de IA.
-├── global/
+├── agents/
 │   ├── AGENTS.md                → Preferências pessoais (linkadas em `~/AGENTS.md`).
 │   └── .agents/skills/          → Skills globais (linkadas em `~/.agents/skills/`).
 ├── git/
