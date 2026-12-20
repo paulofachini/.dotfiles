@@ -12,7 +12,7 @@
 # Uso: ./test.sh (executado automaticamente pelo Docker)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 2.4.0
+# Versão: 2.5.0
 # Licença: MIT
 # Dependências: zsh, git, scripts/utils.sh
 # =====================================================================================
@@ -31,6 +31,8 @@ set -e
 CONFIG_FILE="$DOTFILES_DIR/os/common/symlinks.conf"
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 P10K_FILE="$DOTFILES_DIR/zsh/.p10k.zsh"
+ZSH_THEMES_DIR="$DOTFILES_DIR/zsh/themes"
+THEMES_MANIFEST="$ZSH_THEMES_DIR/themes.conf"
 
 # Preserva o tema atual: os testes de tema alteram o arquivo temporariamente.
 _P10K_BACKUP="$(mktemp)"
@@ -112,14 +114,15 @@ check_p10k_file() {
     # Verifica se o conteúdo corresponde a algum dos temas conhecidos.
     # Temas customizados (gerados com `p10k configure`) são aceitos desde que
     # sejam um arquivo de configuração válido do Powerlevel10k.
-    local valid=0
-    for theme in .p10k-clean.zsh .p10k-darkest.zsh .p10k-rainbow.zsh; do
-        if cmp -s "$DOTFILES_DIR/zsh/$theme" "$p10k_file"; then
+    local valid=0 slug _name _desc theme
+    while IFS='|' read -r slug _name _desc theme || [[ -n "$slug" ]]; do
+        [[ -z "$slug" || "$slug" == \#* ]] && continue
+        if cmp -s "$ZSH_THEMES_DIR/$theme" "$p10k_file"; then
             valid=1
             printf "✅ .p10k.zsh corresponde ao tema: %s\n" "$theme"
             break
         fi
-    done
+    done < "$THEMES_MANIFEST"
     if [ $valid -eq 0 ]; then
         if [ -s "$p10k_file" ] && zsh -n "$p10k_file" 2>/dev/null; then
             printf "✅ .p10k.zsh é um tema customizado válido (não corresponde aos pré-definidos)\n"
@@ -139,29 +142,57 @@ test_p10k_fallback() {
         printf "❌ Fallback do Powerlevel10k falhou: .p10k.zsh não criado!"; br
         exit 1
     fi
-    if ! cmp -s "$DOTFILES_DIR/zsh/.p10k-clean.zsh" "$P10K_FILE"; then
+    if ! cmp -s "$ZSH_THEMES_DIR/.p10k-clean.zsh" "$P10K_FILE"; then
         printf "❌ Fallback do Powerlevel10k não aplicou o tema padrão!"; br
         exit 1
     fi
     printf "✅ Fallback automático OK"; br
 }
 
-# Teste de seleção de tema
+# Teste de seleção de tema (por número e por slug, conforme manifesto)
 test_theme_selection() {
     printf "🧪 Testando seleção de tema..."; br
-    for choice in 1 2 3; do
-        "$DOTFILES_DIR/scripts/select-theme.sh" "$choice"
-        local p10k_file="$P10K_FILE"
-        local theme_file="$DOTFILES_DIR/zsh/.p10k-clean.zsh"
-        [ "$choice" = "2" ] && theme_file="$DOTFILES_DIR/zsh/.p10k-darkest.zsh"
-        [ "$choice" = "3" ] && theme_file="$DOTFILES_DIR/zsh/.p10k-rainbow.zsh"
-        if cmp -s "$theme_file" "$p10k_file"; then
-            printf "✅ Seleção de tema %s OK\n" "$choice"
-        else
-            printf "❌ Seleção de tema %s falhou!\n" "$choice"
-            exit 1
-        fi
+    local -a slugs=()
+    local -a files=()
+    local slug _name _desc file i number choice
+
+    while IFS='|' read -r slug _name _desc file || [[ -n "$slug" ]]; do
+        [[ -z "$slug" || "$slug" == \#* ]] && continue
+        slugs+=("$slug")
+        files+=("$file")
+    done < "$THEMES_MANIFEST"
+
+    if [ "${#slugs[@]}" -eq 0 ]; then
+        printf "❌ Nenhum tema encontrado no manifesto: %s\n" "$THEMES_MANIFEST"
+        exit 1
+    fi
+
+    for i in "${!slugs[@]}"; do
+        number=$((i + 1))
+        for choice in "$number" "${slugs[$i]}"; do
+            "$DOTFILES_DIR/scripts/select-theme.sh" "$choice"
+            if cmp -s "$ZSH_THEMES_DIR/${files[$i]}" "$P10K_FILE"; then
+                printf "✅ Seleção de tema OK: %s (%s)\n" "$choice" "${slugs[$i]}"
+            else
+                printf "❌ Seleção de tema falhou para: %s!\n" "$choice"
+                exit 1
+            fi
+        done
     done
+}
+
+# Teste de bloqueio da personalização fora do menu interativo
+test_theme_custom_noninteractive() {
+    printf "🧪 Testando bloqueio da personalização sem terminal interativo..."; br
+    if "$DOTFILES_DIR/scripts/select-theme.sh" 0 < /dev/null >/dev/null 2>&1; then
+        printf "❌ Opção 0 deveria falhar sem terminal interativo!\n"
+        exit 1
+    fi
+    if DOTFILES_THEME=0 "$DOTFILES_DIR/scripts/select-theme.sh" < /dev/null >/dev/null 2>&1; then
+        printf "❌ DOTFILES_THEME=0 deveria falhar sem terminal interativo!\n"
+        exit 1
+    fi
+    printf "✅ Personalização bloqueada fora do menu interativo"; br
 }
 
 # Executar verificações
@@ -170,6 +201,7 @@ check_zsh
 check_plugins
 check_p10k_file
 test_theme_selection
+test_theme_custom_noninteractive
 test_p10k_fallback
 
 printf "🎉 Todos os testes passaram!"; br

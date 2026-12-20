@@ -7,7 +7,7 @@
 # Uso: executado automaticamente em push para main e em pull request para main.
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 2.2.1
+# Versão: 2.2.4
 # Licença: MIT
 # =====================================================================================
 
@@ -56,7 +56,7 @@ jobs:
 
       - name: Validar sintaxe Zsh
         run: |
-          for f in zsh/*.zsh zsh/.zshrc zsh/.zshenv zsh/.p10k-*.zsh; do
+          for f in zsh/*.zsh zsh/.zshrc zsh/.zshenv zsh/themes/.p10k-*.zsh; do
             echo "zsh -n $f"
             zsh -n "$f"
           done
@@ -89,10 +89,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           chmod +x scripts/install.sh scripts/test.sh
-          ./scripts/install.sh
-          # Garantir que symlinks.conf existe no local onde test.sh procura
-          mkdir -p "$HOME/.dotfiles/os/common"
-          cp -f os/common/symlinks.conf "$HOME/.dotfiles/os/common/symlinks.conf"
+          DOTFILES_REF="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" ./scripts/install.sh
           ./scripts/test.sh
 
       - name: Verificar instalação (macOS)
