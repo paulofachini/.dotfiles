@@ -10,7 +10,7 @@
 # Uso: ./banner.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.3.0
+# Versão: 1.3.1
 # Licença: MIT
 # Dependências: bash, zsh
 # =====================================================================================
@@ -87,15 +87,15 @@ printfrg_bold() {
 }
 
 print_rainbow_gradient_ascii() {
-  local -n arr="$1"
-  for line in "${arr[@]}"; do
+  local lines=("$@")
+  local line
+  for line in "${lines[@]}"; do
     apply_rainbow_gradient "$line"
     br
   done
   br
 }
 
-# shellcheck disable=SC2034  # usado via referência de nome em print_rainbow_gradient_ascii
 ascii_art=(
 "                                                                             "
 "            ░██               ░██        ░████ ░██░██                        "
@@ -123,5 +123,5 @@ print_text() {
 }
 
 br 2
-print_rainbow_gradient_ascii ascii_art
+print_rainbow_gradient_ascii "${ascii_art[@]}"
 print_text
