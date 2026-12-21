@@ -12,10 +12,10 @@
 # Não altera nada no sistema: é somente leitura.
 #
 # Uso: bash scripts/dotdoctor.sh
-# Dependências: bash, scripts/utils.sh (zsh e gh são verificados, não exigidos)
+# Dependências: bash, scripts/utils.sh (zsh, gh e fastfetch são verificados, não exigidos)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.0.1
+# Versão: 1.1.0
 # Licença: MIT
 # =====================================================================================
 
@@ -69,10 +69,10 @@ else
     warn "GitHub CLI (gh) ausente — sem ele, 'gh pr/issue' não funcionam"
 fi
 
-if command_exists fastfetch || command_exists neofetch || command_exists screenfetch; then
-    ok "Utilitário de info presente"
+if command_exists fastfetch; then
+    ok "Fastfetch instalado ($(command -v fastfetch))"
 else
-    warn "Nenhum utilitário de info (fastfetch/neofetch/screenfetch)"
+    warn "Fastfetch ausente"
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────

@@ -7,7 +7,7 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.0.0
+# Versão: 1.1.0
 # Licença: MIT
 # =====================================================================================
 
@@ -17,6 +17,7 @@ brew "curl"
 brew "wget"
 brew "unzip"
 brew "tree"
+brew "fastfetch"
 brew "gh"
 
 # Desenvolvimento
