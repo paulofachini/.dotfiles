@@ -12,7 +12,7 @@
 # Uso: ./test.sh (executado automaticamente pelo Docker)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 2.5.0
+# Versão: 2.6.0
 # Licença: MIT
 # Dependências: zsh, git, scripts/utils.sh
 # =====================================================================================
@@ -195,7 +195,22 @@ test_theme_custom_noninteractive() {
     printf "✅ Personalização bloqueada fora do menu interativo"; br
 }
 
+# Função para verificar o Fastfetch
+check_fastfetch() {
+    printf "🎨 Verificando Fastfetch..."; br
+    if command_exists fastfetch; then
+        printf "✅ Fastfetch OK\n"
+        return 0
+    fi
+    if [ "$(detect_os)" = "macos" ] || apt-cache show fastfetch >/dev/null 2>&1; then
+        printf "❌ Fastfetch não encontrado!\n"
+        exit 1
+    fi
+    printf "⚠️ Fastfetch indisponível nesta versão do Ubuntu/Debian — pulando verificação"; br
+}
+
 # Executar verificações
+check_fastfetch
 check_symlinks
 check_zsh
 check_plugins

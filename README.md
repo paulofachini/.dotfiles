@@ -49,9 +49,9 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/m
 O script de instalação fará o seguinte:
 
 - **Linux / WSL (Ubuntu)**:
-  instala as dependências do manifesto `os/linux/Aptfile` com `apt` (inclui `fastfetch`), configura `locale` `pt_BR.UTF-8`, instala GitHub CLI e define o `zsh` como shell padrão. Em outras distros, o script aborta com uma mensagem indicando o suporte restrito a Ubuntu/Debian.
+  instala as dependências do manifesto `os/linux/Aptfile` com `apt` (inclui `fastfetch`, quando disponível nos repositórios oficiais; caso contrário, avisa e continua sem ele), configura `locale` `pt_BR.UTF-8`, instala GitHub CLI e define o `zsh` como shell padrão. Em outras distros, o script aborta com uma mensagem indicando o suporte restrito a Ubuntu/Debian.
 - **macOS**:
-  instala e configura Homebrew (se necessário), instala as dependências do manifesto `os/macos/Brewfile` via `brew bundle` (incluindo GitHub CLI), usa o `zsh` nativo do macOS e define como shell padrão.
+  instala e configura Homebrew (se necessário), instala as dependências do manifesto `os/macos/Brewfile` via `brew bundle` (incluindo `fastfetch` e GitHub CLI), usa o `zsh` nativo do macOS e define como shell padrão.
 - **Todas as Plataformas**:
   instala Oh My Zsh (com os plugins `zsh-autosuggestions` e `zsh-syntax-highlighting`), tema Powerlevel10k, clona/atualiza `~/.dotfiles` e cria os symlinks de configuração.
 
@@ -121,7 +121,7 @@ Para verificar se o ambiente está saudável, basta executar o comando:
 dotfiles_diagnostic
 ```
 
-Este comando (um alias para a função `dotdoctor()`) executa `scripts/dotdoctor.sh`, que confere as ferramentas (`git`, `zsh`, `curl`, `tar`, `gh`), o Oh My Zsh com seus plugins, o tema `.p10k.zsh`, os symlinks do `$HOME`, o shell padrão, o locale `pt_BR`, a configuração do Git e a autenticação do GitHub CLI. Tudo é feito **somente leitura**, sem alterar nada no sistema.
+Este comando (um alias para a função `dotdoctor()`) executa `scripts/dotdoctor.sh`, que confere as ferramentas (`git`, `zsh`, `curl`, `tar`, `gh`, `fastfetch`), o Oh My Zsh com seus plugins, o tema `.p10k.zsh`, os symlinks do `$HOME`, o shell padrão, o locale `pt_BR`, a configuração do Git e a autenticação do GitHub CLI. Tudo é feito **somente leitura**, sem alterar nada no sistema.
 
 O resumo final mostra `✅`/`⚠️`/`❌` e o script sai com código 1 apenas quando há `❌`; avisos não interrompem a execução. O mesmo diagnóstico pode ser chamado diretamente com `bash ~/.dotfiles/scripts/dotdoctor.sh`.
 
@@ -276,6 +276,7 @@ Para garantir que os scripts de instalação funcionem corretamente em um ambien
 - ✅ **Links simbólicos**: Verifica se todos os .dotfiles estão corretamente linkados para o diretório `$HOME`
 - ✅ **Carregamento do Zsh**: Testa se o shell Zsh consegue carregar todas as configurações sem erros
 - ✅ **Plugins do Oh My Zsh**: Confirma que os plugins `zsh-autosuggestions` e `zsh-syntax-highlighting` estão presentes no núcleo do Oh My Zsh (e que não há clones legados em `custom/plugins`)
+- ✅ **Fastfetch**: Confirma a presença do Fastfetch quando disponível nos repositórios da versão
 
 - **Construa a imagem Docker:**
   Na raiz do projeto, execute o comando para criar a imagem de teste.

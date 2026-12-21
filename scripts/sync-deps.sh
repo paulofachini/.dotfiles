@@ -14,7 +14,7 @@
 # Uso: ./sync-deps.sh (chamado automaticamente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.4.0
+# Versão: 1.5.0
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | macOS: Homebrew
 # =====================================================================================
@@ -112,11 +112,20 @@ case "$OS" in
     if [ "${#APT_PKGS[@]}" -eq 0 ]; then
       error "Manifesto os/linux/Aptfile sem pacotes válidos."
     fi
+    # Fastfetch só está nos repositórios oficiais do Ubuntu 25.04+ e Debian 13+.
+    # Em versões sem o pacote, avisa e segue sem ele.
+    if ! apt-cache show fastfetch >/dev/null 2>&1; then
+      printf "⚠️ Fastfetch indisponível nesta versão do Ubuntu/Debian — pulando instalação."; br
+      FILTERED_PKGS=()
+      for pkg in "${APT_PKGS[@]}"; do
+        if [ "$pkg" = "fastfetch" ]; then
+          continue
+        fi
+        FILTERED_PKGS+=("$pkg")
+      done
+      APT_PKGS=("${FILTERED_PKGS[@]}")
+    fi
     sudo apt-get install -y "${APT_PKGS[@]}"
-
-    # fastfetch/neofetch/screenfetch (fallbacks)
-    sudo apt-get install -y fastfetch || sudo apt-get install -y neofetch || sudo apt-get install -y screenfetch || \
-      printf "⚠️ Nenhum utilitário de info (fastfetch/neofetch/screenfetch) disponível. Pulando."; br
     sudo update-ca-certificates
 
     # GitHub CLI
