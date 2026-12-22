@@ -12,7 +12,7 @@
 # Uso: ./test-update.sh (executado pelo CI)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.0.0
+# Versão: 1.0.1
 # Licença: MIT
 # Dependências: bash, git, curl
 # =====================================================================================
@@ -38,10 +38,11 @@ export DOTFILES_SKIP_DEPS=1
 
 # --- Remoto temporário -------------------------------------------------------
 git init --bare -q "$WORK/remote.git"
+# Define main como default para o clone inicial e o clone de trabalho
+git -C "$WORK/remote.git" symbolic-ref HEAD refs/heads/main
 git clone -q "$WORK/remote.git" "$WORK/seed"
 git -C "$WORK/seed" config user.name "Teste"
 git -C "$WORK/seed" config user.email "teste@example.com"
-git -C "$WORK/seed" switch -c main >/dev/null 2>&1
 mkdir -p "$WORK/seed/scripts"
 cp "$UPDATE_SCRIPT" "$WORK/seed/scripts/update.sh"
 chmod +x "$WORK/seed/scripts/update.sh"
