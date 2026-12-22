@@ -15,7 +15,7 @@
 # Dependências: bash, scripts/utils.sh (zsh, gh e fastfetch são verificados, não exigidos)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.1.0
+# Versão: 1.1.1
 # Licença: MIT
 # =====================================================================================
 
@@ -171,7 +171,7 @@ if command_exists git; then
     if [ -n "$(git config --global user.name 2>/dev/null)" ] && [ -n "$(git config --global user.email 2>/dev/null)" ]; then
         ok "Git: $(git config --global user.name) <$(git config --global user.email)>"
     else
-        warn "Git sem user.name/user.email — configure em ~/.gitconfig"
+        warn "Git sem user.name/user.email — configure com: dotfiles_gitconfig"
     fi
 fi
 

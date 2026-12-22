@@ -10,7 +10,7 @@
 # Uso: ./banner.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.3.1
+# Versão: 1.4.0
 # Licença: MIT
 # Dependências: bash, zsh
 # =====================================================================================
@@ -110,12 +110,21 @@ ascii_art=(
 )
 
 print_text() {
-  printfrg_bold "...está configurado e pronto para uso! 🎉"; br 2
-  printf "Antes de começar, dê uma olhada nos diretórios e arquivos %sagents%s, %szsh%s, %sgit%s e %sos%s\n" "$AMARELO" "$RESET" "$AMARELO" "$RESET" "$AMARELO" "$RESET" "$AMARELO" "$RESET"
-  printf "neles você pode ajustar aliases, plugins, variáveis de ambiente, entre outros.\n"
-  printf "Para obter ajuda sobre os comandos, execute: %sdotfiles_help%s\n" "$VERDE" "$RESET"
-  printf "e para personalizar o seu próprio tema, execute: %sdotfiles_theme%s\n\n" "$VERDE" "$RESET"
-  printf "%sLinks úteis:%s\n" "$BOLD" "$RESET"
+  printfrg_bold "...está instalado e pronto para uso! 🎉"; br 2
+
+  printf "Explore %s~/.dotfiles%s (%sagents/%s, %szsh/%s, %sgit/%s, %sos/%s) para conhecer mais sobre o projeto,\n" "$AMARELO" "$RESET" "$AMARELO" "$RESET" "$AMARELO" "$RESET" "$AMARELO" "$RESET" "$AMARELO" "$RESET"
+  printf "comandos, aliases, plugins, variáveis de ambiente e outras configurações existentes.\n\n"
+
+  printf "%s🚀 Primeiros passos:%s\n" "$BOLD" "$RESET"
+  printf "  • 👤 %sdotfiles_gitconfig%s — configura a identidade Git (nome/e-mail).\n" "$VERDE" "$RESET"
+  printf "  • 🔑 %sdotfiles_ghtoken%s   — configura o token do GitHub CLI.\n\n" "$VERDE" "$RESET"
+
+  printf "%s📌 Mais comandos úteis:%s\n" "$BOLD" "$RESET"
+  printf "  • 💡 %sdotfiles_help%s      — mostra esta ajuda.\n" "$VERDE" "$RESET"
+  printf "  • 🎨 %sdotfiles_theme%s     — altera o tema do terminal.\n" "$VERDE" "$RESET"
+  printf "  • 🔄 %sdotfiles_update%s    — atualiza os dotfiles buscando as novidades da branch main.\n\n" "$VERDE" "$RESET"
+
+  printf "%sLinks:%s\n" "$BOLD" "$RESET"
   printf "  • 📚 Repositório: %shttps://github.com/paulofachini/.dotfiles%s\n" "$AZUL" "$RESET"
   printf "  • 🐙 GitHub: %shttps://github.com/paulofachini%s\n" "$AZUL" "$RESET"
   printf "  • 💻 Site: %shttps://paulofachini.dev.br%s\n\n" "$AZUL" "$RESET"

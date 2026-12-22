@@ -4,6 +4,9 @@
 # Copie este arquivo para ~/.gitconfig.local e adapte conforme necessário.
 # O arquivo .gitconfig.local é incluído automaticamente pelo .gitconfig e NÃO é versionado.
 #
+# user.name e user.email podem ser configurados automaticamente com o
+# comando interativo: dotfiles_gitconfig
+#
 # Exemplos de uso:
 # - Configurações específicas de trabalho (email corporativo, certificados)
 # - Credenciais (token, SSH keys)
@@ -11,11 +14,12 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Agosto 2026 | Atualizado: Dezembro 2026
-# Versão: 1.0.0
+# Versão: 1.1.0
 # Licença: MIT
 # =====================================================================================
 
 [user]
+	name = <nome>
 	email = <e-mail>
 
 [credential]
