@@ -168,8 +168,8 @@ if [ "$OS" = "linux" ]; then
 fi
 
 if command_exists git; then
-    if [ -n "$(git config --global user.name 2>/dev/null)" ] && [ -n "$(git config --global user.email 2>/dev/null)" ]; then
-        ok "Git: $(git config --global user.name) <$(git config --global user.email)>"
+    if [ -n "$(git config --includes --global user.name 2>/dev/null)" ] && [ -n "$(git config --includes --global user.email 2>/dev/null)" ]; then
+        ok "Git: $(git config --includes --global user.name) <$(git config --includes --global user.email)>"
     else
         warn "Git sem user.name/user.email — configure com: dotfiles_gitconfig"
     fi
@@ -227,7 +227,7 @@ fi
 
 # ─────────────────────────────────────────────────────────────────────────────
 printf "\n%s\n" "──────────────────────────────────────"
-printf "✅ %d  ⚠️ %d  ❌ %d\n" "$TOTAL_OK" "$TOTAL_WARN" "$TOTAL_FAIL"
+printf "🟢 %d  🟡 %d  🔴 %d\n" "$TOTAL_OK" "$TOTAL_WARN" "$TOTAL_FAIL"
 if [ "$TOTAL_FAIL" -gt 0 ]; then
     printf "🔴 Há problemas que impedem o ambiente de funcionar.\n"
     exit 1
