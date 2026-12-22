@@ -14,6 +14,17 @@ Antes de implementar qualquer alteração, carregue a skill **diretrizes-codific
 - Mensagens de commit em **pt-BR**, salvo convenção explícita do projeto
 - Respostas em **pt-BR**, salvo convenção explícita do projeto
 
+## Fluxo de trabalho Git
+
+Ao implementar alterações em um repositório Git:
+
+1. **Branch** — crie uma branch para a tarefa baseada na branch padrão atualizada (`main`/`master`: faça fetch/pull antes de criá-la); nome livre e descritivo (ex.: `feat/...`, `fix/...`).
+2. **Implementar sem commitar** — faça as alterações no working tree e pare. Não commitue: apresente um resumo das mudanças para o usuário validar.
+3. **Review** — aplique os ajustes solicitados pelo usuário. Commitue somente quando ele pedir.
+4. **Push** — quando o usuário pedir para enviar, faça push da branch para a `origin`. Existem dois tipos de push:
+   - **Manual (padrão)** — faça push da branch e gere o título e a descrição do PR em **pt-BR**, seguindo a seção **Pull Requests** abaixo. Não crie o PR: o usuário o cria manualmente.
+   - **Automático** — somente quando o usuário pedir explicitamente: além do push, crie o PR com o título e a descrição gerados (ex.: via `gh pr create`).
+
 ## Pull Requests
 
 - Ao gerar a descrição de um PR, leia e siga o template em `.github/PULL_REQUEST_TEMPLATE.md` quando ele existir no projeto. Se o projeto não tiver template, use o modelo padrão abaixo (copiado do template deste repositório):
