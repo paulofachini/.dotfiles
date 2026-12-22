@@ -20,8 +20,8 @@ O objetivo é ter um ambiente produtivo, bonito e facilmente replicável com um 
 - **Plugins Essenciais**: `zsh-autosuggestions` e `zsh-syntax-highlighting` ativados via `plugins=()` do Oh My Zsh (já incluídos no próprio OMZ, sem clones externos).
 - **Estrutura Modular**: Configurações separadas para `aliases`, `funções`, `path` e `linguagens`.
 - **Atualizações Fáceis**: Comando `dotfiles_update` para sincronizar suas configurações com o repositório.
-- **Configurações Locais**: Suporte para `.zshrc.local` (configurações privadas de shells interativos) e `.zshenv.local` (variáveis de ambiente disponíveis em toda invocação do zsh), ambos não versionados.
-- **Comandos Principais**: Funções como `dotfiles_help`, `dotfiles_update`, `dotfiles_theme`, `dotfiles_ghtoken` e `dotfiles_reload` para facilitar manutenção e personalização.
+- **Configurações Locais**: Suporte para `.zshrc.local` (configurações privadas de shells interativos), `.zshenv.local` (variáveis de ambiente disponíveis em toda invocação do zsh) e `.gitconfig.local` (identidade e configurações pessoais do Git), todos não versionados.
+- **Comandos Principais**: Funções como `dotfiles_help`, `dotfiles_update`, `dotfiles_theme`, `dotfiles_ghtoken`, `dotfiles_gitconfig` e `dotfiles_reload` para facilitar manutenção e personalização.
 - **Integração GitHub CLI**: Função interativa `dotfiles_ghtoken` para configurar e validar tokens do GitHub.
 - **Testes Automatizados via Docker**: Validação do ambiente em container para garantir funcionamento em ambiente limpo.
 - **Compatibilidade Total**: Otimizado para WSL/Ubuntu e macOS (com zsh nativo).
@@ -69,15 +69,16 @@ DOTFILES_THEME=2 bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofa
 
 Após a instalação, você pode utilizar comandos práticos para gerenciar e personalizar seu ambiente:
 
-| Comando            | O que faz                                                                                    |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| `dotfiles_help`    | Exibe uma lista de comandos úteis e ajuda dos `.dotfiles`.                                   |
-| `dotfiles_update`  | Atualiza o repositório dos `.dotfiles`, aplica as últimas configurações e restaura symlinks. |
-| `dotfiles_uninstall` | Desinstala os `.dotfiles`, removendo os symlinks e preservando seus arquivos locais.       |
-| `dotfiles_theme`   | Abre o seletor interativo de tema Powerlevel10k para personalizar o visual do terminal.      |
-| `dotfiles_ghtoken` | Configura o token do GitHub CLI de forma interativa e segura no arquivo `.zshenv.local`.     |
-| `dotfiles_reload`  | Recarrega o Zsh aplicando imediatamente as alterações feitas nos arquivos de configuração.   |
-| `dotfiles_diagnostic` | Diagnostica o ambiente (ferramentas, symlinks, tema, Git e GitHub CLI), sem alterar nada. |
+| Comando | O que faz |
+| --- | --- |
+| 💡 `dotfiles_help` | Mostra esta ajuda e a lista de comandos úteis dos `.dotfiles`. |
+| 🔄 `dotfiles_update` | Atualiza os dotfiles buscando as novidades da branch main e restaura os symlinks. |
+| 🚮 `dotfiles_uninstall` | Desinstala os `.dotfiles`, removendo os symlinks e preservando os arquivos locais. |
+| 🎨 `dotfiles_theme` | Altera o tema do terminal com o seletor interativo do Powerlevel10k. |
+| 👤 `dotfiles_gitconfig` | Configura a identidade Git (nome/e-mail) em `~/.gitconfig.local`, sem versionar dados pessoais. |
+| 🔑 `dotfiles_ghtoken` | Configura o token do GitHub CLI de forma segura em `~/.zshenv.local`. |
+| 🔁 `dotfiles_reload` | Recarrega o Zsh (`source ~/.zshrc`), aplicando as alterações de configuração. |
+| 🩺 `dotfiles_diagnostic` | Gera um diagnóstico do ambiente e dos `.dotfiles` (ferramentas, symlinks, tema, Git), sem alterar nada. |
 
 Esses comandos estão disponíveis automaticamente após a instalação e facilitam a manutenção e personalização do seu ambiente.
 
@@ -97,7 +98,7 @@ O arquivo `zsh/.p10k.zsh` é preservado durante a atualização, então temas pe
 
 ---
 
-## 🗑️ Desinstalando os .dotfiles
+## 🚮 Desinstalando os .dotfiles
 
 Para desfazer a instalação dos .dotfiles, basta executar o comando:
 
@@ -179,6 +180,28 @@ Este comando irá:
 4. Salvar o token no arquivo `~/.zshenv.local` com permissões restritas (600)
 
 O token persiste em `~/.zshenv.local`, que não é versionado, portanto é seguro e não será perdido ao atualizar os `.dotfiles`. Como esse arquivo é carregado pelo `~/.zshenv`, o token fica disponível até para comandos `gh` em scripts e automações — o `~/.zshrc.local` só é lido em shells interativos.
+
+---
+
+## 👤 Configurando a identidade Git
+
+A identidade do Git (`user.name` e `user.email`) **não fica mais versionada** no `.gitconfig` do repositório — assim, outras pessoas podem usar o projeto com seus próprios dados. Ela é definida em `~/.gitconfig.local` (não versionado), que é incluído automaticamente pelo `~/.gitconfig`.
+
+Para configurar de forma interativa:
+
+```shell
+dotfiles_gitconfig
+```
+
+Este comando irá:
+
+1. Pedir o seu nome e e-mail (pessoal ou corporativo)
+2. Se já existirem valores no arquivo, perguntar se deseja substituir — sem apagar o restante do conteúdo
+3. Salvar em `~/.gitconfig.local` com permissões restritas (600)
+
+> ⚠️ Não use `git config --global` para definir a identidade: `~/.gitconfig` é um symlink para o arquivo versionado do repositório, e a alteração seria perdida no próximo `dotfiles_update`. Use sempre `dotfiles_gitconfig`.
+
+Para outras configurações pessoais (assinatura de commits, credenciais, proxy corporativo etc.), edite `~/.gitconfig.local` usando o modelo `git/.gitconfig.local.example` como referência.
 
 ---
 
@@ -322,8 +345,8 @@ Isso evita ambiguidade e garante que o instalador baixe os scripts auxiliares da
 │   ├── AGENTS.md                → Preferências pessoais (linkadas em `~/AGENTS.md`).
 │   └── .agents/skills/          → Skills globais (linkadas em `~/.agents/skills/`).
 ├── git/
-│   ├── .gitconfig               → Configurações do Git (ex: nome de usuário, e-mail, aliases).
-│   └── .gitconfig.local.example → Modelo para configurações locais do Git (não versionadas).
+│   ├── .gitconfig               → Configurações do Git (aliases, editor, branch padrão).
+│   └── .gitconfig.local.example → Modelo para configurações locais do Git (identidade, credenciais; não versionado).
 ├── os/
 │   ├── common/                  → Configurações comuns a todas as plataformas.
 │   │   └── symlinks.conf        → Symlinks compartilhados (Linux/macOS).

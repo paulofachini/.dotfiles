@@ -9,7 +9,7 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.12.0
+# Versão: 1.13.0
 # Licença: MIT
 # =====================================================================================
 
@@ -25,9 +25,10 @@ alias dotfiles_theme="themeupdate"
 alias dotfiles_reload='source ~/.zshrc'
 alias dotfiles_ghtoken="ghtoken"
 alias dotfiles_diagnostic="dotdoctor"
+alias dotfiles_gitconfig="gitconfig"
 
 # =====================================================================================
-# ℹ️ Função para exibir ajuda dos .dotfiles
+# 💡 Função para exibir ajuda dos .dotfiles
 # Uso: dothelp
 # Alias: dotfiles_help
 # Exemplo: dotfiles_help (exibe a ajuda dos .dotfiles)
@@ -41,16 +42,16 @@ dothelp() {
     local RESET=$'\033[0m'
 
     printf "\n"
-    printf "%sℹ️ Ajuda .dotfiles%s\n\n" "$BOLD" "$RESET"
+    printf "%s💡 Ajuda .dotfiles%s\n\n" "$BOLD" "$RESET"
     printf "%sComandos disponíveis:%s\n" "$BOLD" "$RESET"
-    printf "  • %sdotfiles_help%s (dothelp): Mostra esta ajuda\n" "$VERDE" "$RESET"
-    printf "  • %sdotfiles_update%s (dotupdate) [branch]: Atualiza os dotfiles (padrão: main)\n" "$VERDE" "$RESET"
-    printf "  • %sdotfiles_uninstall%s (dotuninstall): Desinstala os .dotfiles (remove symlinks, preserva locais)\n" "$VERDE" "$RESET"
-    printf "  • %sdotfiles_theme%s (themeupdate): Altera o tema do Powerlevel10k\n" "$VERDE" "$RESET"
-    printf "  • %sdotfiles_ghtoken%s (ghtoken): Configura o token do GitHub CLI\n" "$VERDE" "$RESET"
-    printf "  • %sdotfiles_reload%s: Recarrega o Zsh (%ssource ~/.zshrc%s)\n" "$VERDE" "$RESET" "$AMARELO" "$RESET"
-    printf "  • %sdotfiles_diagnostic%s (dotdoctor): Diagnostica o ambiente, sem alterar nada\n" "$VERDE" "$RESET"
-    printf "  • %sgclean%s: Remove branches locais já mescladas (preserva main/master)\n\n" "$VERDE" "$RESET"
+    printf "  • 💡 %sdotfiles_help%s: Mostra esta ajuda e a lista de comandos úteis dos .dotfiles.\n" "$VERDE" "$RESET"
+    printf "  • 🔄 %sdotfiles_update%s: Atualiza os dotfiles buscando as novidades da branch main e restaura os symlinks.\n" "$VERDE" "$RESET"
+    printf "  • 🚮 %sdotfiles_uninstall%s: Desinstala os .dotfiles, removendo os symlinks e preservando os arquivos locais.\n" "$VERDE" "$RESET"
+    printf "  • 🎨 %sdotfiles_theme%s: Altera o tema do terminal com o seletor interativo do Powerlevel10k.\n" "$VERDE" "$RESET"
+    printf "  • 👤 %sdotfiles_gitconfig%s: Configura a identidade Git (nome/e-mail) em ~/.gitconfig.local, sem versionar dados pessoais.\n" "$VERDE" "$RESET"
+    printf "  • 🔑 %sdotfiles_ghtoken%s: Configura o token do GitHub CLI de forma segura em ~/.zshenv.local.\n" "$VERDE" "$RESET"
+    printf "  • 🔁 %sdotfiles_reload%s: Recarrega o ZSH (%ssource ~/.zshrc%s), aplicando as alterações de configuração.\n" "$VERDE" "$RESET" "$AMARELO" "$RESET"
+    printf "  • 🩺 %sdotfiles_diagnostic%s: Gera um diagnóstico do ambiente e dos .dotfiles (ferramentas, symlinks, tema, Git), sem alterar nada.\n\n" "$VERDE" "$RESET"
 }
 
 # =====================================================================================
@@ -282,7 +283,7 @@ ghtoken() {
 
     # Pergunta se tem o token
     local resposta
-    read -k 1 "?👉 Você já tem um token GitHub? (s/n): " resposta
+    read "?👉 Você já tem um token GitHub? (s/n): " resposta
     echo ""
     echo ""
 
@@ -376,7 +377,135 @@ EOF
 }
 
 # =====================================================================================
-# 🗑️ Função para desinstalar os .dotfiles
+# 🐙 Função para configurar a identidade do Git
+# Uso: gitconfig
+# Alias: dotfiles_gitconfig
+# Exemplo: gitconfig
+# Descrição: Configura user.name e user.email de forma interativa no arquivo
+# ~/.gitconfig.local (não versionado), incluído automaticamente pelo ~/.gitconfig.
+# Se os dados já existirem, pergunta se deseja substituir e preserva todo o
+# restante do arquivo (credenciais, proxy, certificados etc.).
+# Dependências: git
+# =====================================================================================
+gitconfig() {
+    local file="$HOME/.gitconfig.local"
+    local current_name="" current_email=""
+    local novo_nome="" novo_email=""
+    local escrever_nome=0 escrever_email=0
+    local resposta
+
+    echo ""
+    echo "🐙 Configuração de identidade Git"
+    echo ""
+    echo "📄 Arquivo: $file (não versionado; incluído pelo ~/.gitconfig)"
+    echo ""
+
+    # Lê os valores já configurados no arquivo local (se existir)
+    if [[ -f "$file" ]]; then
+        current_name="$(git config -f "$file" user.name 2>/dev/null)"
+        current_email="$(git config -f "$file" user.email 2>/dev/null)"
+    fi
+
+    # --- user.name ---
+    if [[ -n "$current_name" && ! "$current_name" == '<'*'>' ]]; then
+        read "?👉 user.name atual: $current_name — substituir? (s/n): " resposta
+        echo ""
+        if [[ "$resposta" == [Ss] ]]; then
+            read "?👤 Novo user.name (Enter mantém o atual): " novo_nome
+            if [[ -n "$novo_nome" ]]; then
+                escrever_nome=1
+            else
+                echo "   ↩️ Mantendo: $current_name"
+            fi
+        fi
+    else
+        read "?👤 user.name: " novo_nome
+        if [[ -z "$novo_nome" ]]; then
+            echo "❌ Nome vazio. Operação cancelada."
+            echo ""
+            return 1
+        fi
+        escrever_nome=1
+    fi
+
+    # --- user.email ---
+    if [[ -n "$current_email" && ! "$current_email" == '<'*'>' ]]; then
+        read "?👉 user.email atual: $current_email — substituir? (s/n): " resposta
+        echo ""
+        if [[ "$resposta" == [Ss] ]]; then
+            read "?📧 Novo user.email (Enter mantém o atual): " novo_email
+            while [[ -n "$novo_email" ]] && ! [[ "$novo_email" == *@*.* ]]; do
+                echo "❌ E-mail inválido: $novo_email"
+                read "?📧 Novo user.email (Enter mantém o atual): " novo_email
+            done
+            if [[ -n "$novo_email" ]]; then
+                escrever_email=1
+            else
+                echo "   ↩️ Mantendo: $current_email"
+            fi
+        fi
+    else
+        read "?📧 user.email: " novo_email
+        while true; do
+            if [[ -z "$novo_email" ]]; then
+                echo "❌ E-mail vazio. Operação cancelada."
+                echo ""
+                return 1
+            fi
+            if [[ "$novo_email" == *@*.* ]]; then
+                break
+            fi
+            echo "❌ E-mail inválido: $novo_email"
+            read "?📧 user.email: " novo_email
+        done
+        escrever_email=1
+    fi
+
+    # --- Nenhuma alteração solicitada ---
+    if [[ "$escrever_nome" -eq 0 && "$escrever_email" -eq 0 ]]; then
+        echo ""
+        echo "ℹ️ Identidade atual mantida: ${current_name:-<vazio>} <${current_email:-<vazio>}>"
+        echo ""
+        return 0
+    fi
+
+    # --- Cria o arquivo com cabeçalho se ainda não existir ---
+    if [[ ! -f "$file" ]]; then
+        cat > "$file" << 'EOF'
+# =====================================================================================
+# 🔐 .gitconfig.local - Configurações locais e pessoais do Git
+#
+# NÃO é versionado. Incluído automaticamente pelo ~/.gitconfig.
+# Use-o para identidade Git (user.name/user.email), credenciais, proxy,
+# certificados e outras configurações específicas da sua máquina.
+# Modelo com mais opções: ~/.dotfiles/git/.gitconfig.local.example
+# =====================================================================================
+
+EOF
+    fi
+
+    # --- Grava apenas as chaves informadas (preserva o restante do arquivo) ---
+    if [[ "$escrever_nome" -eq 1 ]]; then
+        git config -f "$file" user.name "$novo_nome"
+    fi
+    if [[ "$escrever_email" -eq 1 ]]; then
+        git config -f "$file" user.email "$novo_email"
+    fi
+    chmod 600 "$file"
+
+    echo ""
+    echo "✅ Identidade Git salva em $file"
+    echo "   $(git config -f "$file" user.name) <$(git config -f "$file" user.email)>"
+    echo ""
+    echo "💡 Outras configurações pessoais (assinatura de commits, credenciais,"
+    echo "   proxy corporativo etc.): edite $file — modelo em"
+    echo "   ~/.dotfiles/git/.gitconfig.local.example"
+    echo ""
+    return 0
+}
+
+# =====================================================================================
+# 🚮 Função para desinstalar os .dotfiles
 # Uso: dotuninstall [opções]
 # Alias: dotfiles_uninstall
 # Exemplo: dotfiles_uninstall --yes
