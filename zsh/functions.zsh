@@ -9,7 +9,7 @@
 #
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.13.0
+# Versão: 1.14.0
 # Licença: MIT
 # =====================================================================================
 
@@ -45,7 +45,7 @@ dothelp() {
     printf "%s💡 Ajuda .dotfiles%s\n\n" "$BOLD" "$RESET"
     printf "%sComandos disponíveis:%s\n" "$BOLD" "$RESET"
     printf "  • 💡 %sdotfiles_help%s: Mostra esta ajuda e a lista de comandos úteis dos .dotfiles.\n" "$VERDE" "$RESET"
-    printf "  • 🔄 %sdotfiles_update%s: Atualiza os dotfiles buscando as novidades da branch main e restaura os symlinks.\n" "$VERDE" "$RESET"
+    printf "  • 🔄 %sdotfiles_update%s: Atualiza os dotfiles pelo canal configurado (padrão: stable, última release).\n" "$VERDE" "$RESET"
     printf "  • 🚮 %sdotfiles_uninstall%s: Desinstala os .dotfiles, removendo os symlinks e preservando os arquivos locais.\n" "$VERDE" "$RESET"
     printf "  • 🎨 %sdotfiles_theme%s: Altera o tema do terminal com o seletor interativo do Powerlevel10k.\n" "$VERDE" "$RESET"
     printf "  • 👤 %sdotfiles_gitconfig%s: Configura a identidade Git (nome/e-mail) em ~/.gitconfig.local, sem versionar dados pessoais.\n" "$VERDE" "$RESET"
@@ -56,92 +56,31 @@ dothelp() {
 
 # =====================================================================================
 # 🔄 Função para atualizar os .dotfiles
-# Uso: dotupdate [branch]
+# Uso: dotupdate [canal]
 # Alias: dotfiles_update
-# Exemplo: dotupdate (atualiza usando a branch main)
-# Exemplo: dotupdate develop (atualiza usando a branch develop)
-# Descrição: Atualiza o repositório dos .dotfiles, aplica as alterações
-# e restaura as configurações personalizadas.
+# Exemplo: dotupdate (atualiza usando o canal configurado; padrão stable)
+# Exemplo: dotupdate stable (última release publicada)
+# Exemplo: dotupdate main (branch main; vale para qualquer branch ou tag)
+# Descrição: Atualiza o repositório dos .dotfiles pelo canal informado (gravado em
+# dotfiles.channel), aplica as alterações e restaura as configurações personalizadas.
 # Se a atualização alterar manifestos de dependência (Aptfile, Brewfile)
 # ou sync-deps.sh/utils.sh, o sync-deps.sh é executado para manter as
 # dependências sincronizadas (desative com DOTFILES_SKIP_DEPS=1).
-# Esta função também atualiza o tema do Powerlevel10k e executa o script de
+# Esta função também aplica o tema padrão quando ausente e executa o script de
 # restauração restore.sh.
-# Ela é útil para manter o ambiente de desenvolvimento sempre atualizado com as últimas
-# configurações e temas.
-# Dependências: sync-deps.sh, select-theme.sh, restore.sh, banner.sh
+# Dependências: scripts/update.sh, select-theme.sh, restore.sh, banner.sh
 # =====================================================================================
 dotupdate() {
-    local target_branch="${1:-main}"
-    local prev_head=""
+    local channel="${1:-}"
+    local -a update_args=(apply)
+    [[ -n "$channel" ]] && update_args+=("$channel")
 
-    echo "📦 Atualizando o repositório dos .dotfiles..."
-    echo "🌿 Branch alvo: $target_branch"
-    
-    # Entrar no diretório do .dotfiles
-    cd "$DOTFILES_DIR" || { echo "❌ Diretório $DOTFILES_DIR não encontrado"; return 1; }
-
-    # Guarda o HEAD atual para detectar depois se a atualização mudou
-    # os scripts de instalação (e, portanto, as dependências necessárias).
-    prev_head="$(git rev-parse HEAD 2>/dev/null || true)"
-
-    # Buscar alterações do remoto
-    git fetch origin || { echo "❌ Falha ao buscar alterações do remoto"; cd "$HOME"; return 1; }
-
-    # Validar que a branch existe no remoto
-    if ! git show-ref --verify --quiet "refs/remotes/origin/$target_branch"; then
-        echo "❌ Branch origin/$target_branch não encontrada no remoto"
-        cd "$HOME"
+    if ! bash "$DOTFILES_DIR/scripts/update.sh" "${update_args[@]}"; then
+        cd "$HOME" || true
         return 1
     fi
 
-    # Garantir que a branch local alvo exista e esteja ativa
-    if git show-ref --verify --quiet "refs/heads/$target_branch"; then
-        git switch "$target_branch" || { echo "❌ Falha ao trocar para a branch $target_branch"; cd "$HOME"; return 1; }
-    else
-        git switch -c "$target_branch" --track "origin/$target_branch" || { echo "❌ Falha ao criar branch $target_branch rastreando origin/$target_branch"; cd "$HOME"; return 1; }
-    fi
-
-    # Sincronizar branch local com a branch remota
-    git reset --hard "origin/$target_branch" || { echo "❌ Falha ao sincronizar $target_branch com origin/$target_branch"; cd "$HOME"; return 1; }
-    # -fd (sem -x): preserva arquivos ignorados gerados localmente, como zsh/.p10k.zsh
-    git clean -fd || { echo "❌ Falha ao limpar arquivos não rastreados"; cd "$HOME"; return 1; }
-
-    # Garante permissões de execução nos scripts (novos scripts podem vir sem +x)
-    chmod +x "$DOTFILES_DIR/scripts/"*.sh
-
-    # Sincroniza dependências apenas se manifestos de dependência ou o próprio
-    # sync-deps.sh mudaram — evita rodar desnecessariamente por mudanças em
-    # banner.sh, restore.sh, select-theme.sh, etc.
-    # Desative com DOTFILES_SKIP_DEPS=1 se preferir atualizar só os arquivos.
-    if [ -n "$prev_head" ]; then
-        deps_changed=0
-        for trigger in \
-            "os/linux/Aptfile" \
-            "os/macos/Brewfile" \
-            "scripts/sync-deps.sh" \
-            "scripts/utils.sh"
-        do
-            if ! git diff --quiet "$prev_head" HEAD -- "$trigger" 2>/dev/null; then
-                deps_changed=1
-                break
-            fi
-        done
-
-        if [ "$deps_changed" -eq 1 ]; then
-            if [ "${DOTFILES_SKIP_DEPS:-0}" = "1" ]; then
-                echo "⏭️ Manifestos de dependência alterados, mas DOTFILES_SKIP_DEPS=1 — pulando sincronização."
-            else
-                echo "📦 Manifestos de dependência alterados — sincronizando dependências..."
-                if ! bash "$DOTFILES_DIR/scripts/sync-deps.sh"; then
-                    echo "⚠️ Não foi possível sincronizar as dependências automaticamente."
-                    echo "   Execute manualmente: bash ~/.dotfiles/scripts/sync-deps.sh"
-                fi
-            fi
-        fi
-    fi
-
-    cd "$HOME"
+    cd "$HOME" || return 1
 
     # Só recria o tema padrão se ainda não existir; preserva temas customizados
     if [ ! -f "$DOTFILES_DIR/zsh/.p10k.zsh" ]; then

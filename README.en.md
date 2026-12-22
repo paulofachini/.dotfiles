@@ -46,6 +46,12 @@ To set up a new environment, paste the command below into the correct terminal f
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/main/scripts/install.sh)"
 ```
 
+By default the command installs the **`stable`** channel, the latest published GitHub Release. The chosen channel is stored in `~/.dotfiles/.git/config` (`dotfiles.channel`) and is followed on future updates. To install the `main` branch (or another branch/tag for development), set `DOTFILES_CHANNEL`:
+
+```bash
+DOTFILES_CHANNEL=main bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/main/scripts/install.sh)"
+```
+
 The installation script will:
 
 - **Linux / WSL (Ubuntu)**:
@@ -72,7 +78,7 @@ After installation, you can use handy commands to manage and customize your envi
 | Command | What it does |
 | --- | --- |
 | 💡 `dotfiles_help` | Shows this help and the list of useful `.dotfiles` commands. |
-| 🔄 `dotfiles_update` | Updates the dotfiles by pulling the latest from the main branch and restoring symlinks. |
+| 🔄 `dotfiles_update` | Updates the dotfiles through the configured channel (default: `stable`, latest release) and restores symlinks. |
 | 🚮 `dotfiles_uninstall` | Uninstalls the `.dotfiles`, removing symlinks while preserving local files. |
 | 🎨 `dotfiles_theme` | Changes the terminal theme with the interactive Powerlevel10k selector. |
 | 👤 `dotfiles_gitconfig` | Configures the Git identity (name/email) in `~/.gitconfig.local`, without versioning personal data. |
@@ -86,15 +92,29 @@ These commands are available automatically after installation and make it easy t
 
 ## 🔄 Updating Configurations
 
-To keep your settings up to date with the latest changes from the repository, just run:
+To keep your settings up to date, just run:
 
 ```shell
 dotfiles_update
 ```
 
-This command (an alias for the `dotupdate()` function) will automatically pull updates, recreate symlinks, and apply the configuration. If the update changes files under `scripts/`, `install.sh` runs afterwards to install any new dependencies — use `DOTFILES_SKIP_DEPS=1 dotfiles_update` to skip that step.
+This command updates the repository through the configured channel, recreates symlinks, and applies the configuration. The available channels are:
+
+- **`stable`** (default): latest published GitHub Release, more stable for daily use;
+- **any other value**: a branch name (e.g., `main`, `develop`) or tag (e.g., `3.0.0`).
+
+To permanently switch channels:
+
+```shell
+dotfiles_update main     # starts following the main branch
+dotfiles_update stable   # goes back to the latest release
+```
+
+The channel is stored in `~/.dotfiles/.git/config` (`dotfiles.channel`); it is not versioned and applies to the local clone. If the update changes dependency manifests (`os/linux/Aptfile`, `os/macos/Brewfile`) or dependency scripts (`sync-deps.sh`/`utils.sh`), `sync-deps.sh` runs automatically, use `DOTFILES_SKIP_DEPS=1 dotfiles_update` to skip that step.
 
 The `zsh/.p10k.zsh` file is preserved during updates, so custom themes (including those created with `p10k configure`) are not overwritten.
+
+> ⚠️ When switching channels, the repository is synced to the chosen ref (including downgrades). Local changes to tracked files are discarded; use `~/.zshrc.local`, `~/.zshenv.local`, and `~/.gitconfig.local` for customizations.
 
 ---
 
@@ -326,13 +346,19 @@ To ensure the installation scripts work correctly in a clean, isolated environme
 
 ## 🧪 Testing One-Command Installation
 
-For branch testing (before merging into `main`), use the same branch in both the URL and the `DOTFILES_REF` variable:
+For branch testing (before merging into `main`), the `install.sh` bootstrap still comes from `main`; the installed code comes from the branch set in `DOTFILES_CHANNEL`:
+
+```bash
+DOTFILES_CHANNEL=feature/your-branch bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/main/scripts/install.sh)"
+```
+
+If the branch also changes `install.sh` itself, use the branch URL (and `DOTFILES_REF`, kept for compatibility):
 
 ```bash
 DOTFILES_REF=feature/your-branch bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/feature/your-branch/scripts/install.sh)"
 ```
 
-This avoids ambiguity and ensures the installer fetches helper scripts from the same branch.
+CI runs on pushes to `main`, pull requests, and tag pushes. `stable` releases are published manually from a tag (e.g., `3.0.0`) only after CI passes; publish versions in ascending order, since `stable` resolves to the most recently published release.
 
 ---
 
