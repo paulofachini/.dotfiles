@@ -16,7 +16,7 @@
 # Use DOTFILES_SKIP_DEPS=1 para pular a sincronização de dependências.
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.1.0
+# Versão: 1.1.1
 # Licença: MIT
 # Dependências: bash, git, curl
 # =====================================================================================
@@ -67,7 +67,7 @@ resolve_stable_tag() {
 # layout atual do instalador).
 tag_version_supported() {
     local tag="$1"
-    if [[ ! "$tag" =~ ^v?([0-9]+)\.[0-9]+\.[0-9]+$ ]]; then
+    if [[ ! "$tag" =~ ^v?([0-9]+)\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
         return 0
     fi
     local major="${BASH_REMATCH[1]}"

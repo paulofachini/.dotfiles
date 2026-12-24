@@ -360,7 +360,7 @@ Se a branch também alterar o próprio `install.sh`, use a URL da branch (e `DOT
 DOTFILES_REF=feature/sua-branch bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/feature/sua-branch/scripts/install.sh)"
 ```
 
-O CI roda em push para `main`, pull requests e push de tags. Releases `stable` são publicadas manualmente a partir de uma tag (ex.: `3.0.0`) somente após o CI passar; publique versões em ordem crescente, pois `stable` resolve pela release publicada mais recente. A `3.0.0` deve ser publicada imediatamente após o merge, pois o canal `stable` também exige versão `>= 3.0.0`.
+O CI roda em push para `main`, pull requests e push de tags. Releases `stable` são publicadas manualmente a partir de uma tag (ex.: `3.0.0`) somente após o CI passar; publique versões em ordem crescente, pois `stable` resolve pela release publicada mais recente. A tag `3.0.0` deve ser criada a partir da `main` após o merge e a release publicada imediatamente, pois o canal `stable` também exige versão `>= 3.0.0`.
 
 ---
 

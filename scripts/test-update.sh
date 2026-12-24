@@ -13,7 +13,7 @@
 # Uso: ./test-update.sh (executado pelo CI)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.0.1
+# Versão: 1.0.2
 # Licença: MIT
 # Dependências: bash, git, curl
 # =====================================================================================
@@ -74,8 +74,10 @@ git -C "$WORK/seed" tag 3.0.0 main
 git -C "$WORK/seed" tag 1.0.0 main
 git -C "$WORK/seed" tag 2.0.0 main
 git -C "$WORK/seed" tag v2.0.0 main
+git -C "$WORK/seed" tag 2.9.0-rc1 main
+git -C "$WORK/seed" tag v2.0.0+build main
 git -C "$WORK/seed" tag homologacao main
-git -C "$WORK/seed" push -q origin 3.0.0 1.0.0 2.0.0 v2.0.0 homologacao
+git -C "$WORK/seed" push -q origin 3.0.0 1.0.0 2.0.0 v2.0.0 2.9.0-rc1 v2.0.0+build homologacao
 
 # Clone de trabalho
 git clone -q "$WORK/remote.git" "$WORK/work"
@@ -137,7 +139,7 @@ LEGACY_ERR="$WORK/legacy-err"
 CURRENT_HEAD="$(git -C "$WORK/work" rev-parse HEAD)"
 CURRENT_CHANNEL="$(git -C "$WORK/work" config --local --get dotfiles.channel)"
 printf 'preservar\n' > "$WORK/work/untracked.tmp"
-for legacy in 1.0.0 2.0.0 v2.0.0; do
+for legacy in 1.0.0 2.0.0 v2.0.0 2.9.0-rc1 v2.0.0+build; do
     if bash "$UPDATE_SCRIPT" apply "$legacy" >/dev/null 2>"$LEGACY_ERR"; then
         fail "apply $legacy deveria ser bloqueado (< 3.0.0)"
     fi

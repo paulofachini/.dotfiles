@@ -7,7 +7,7 @@
 # Uso: executado automaticamente em push para main, push de tags e em pull request para main.
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 2.3.2
+# Versão: 2.3.3
 # Licença: MIT
 # =====================================================================================
 
@@ -112,7 +112,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           docker build -t dotfiles-test .
-          docker run --rm dotfiles-test /bin/bash -c \
+          docker run --rm -e DOTFILES_CHANNEL=main dotfiles-test /bin/bash -c \
             "chmod +x .dotfiles/scripts/install.sh .dotfiles/scripts/test.sh && .dotfiles/scripts/install.sh && .dotfiles/scripts/test.sh"
 
       - name: Instalar e testar (macOS - nativo)
