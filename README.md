@@ -100,10 +100,10 @@ dotfiles_update
 
 Este comando atualiza o repositório pelo canal configurado, recria os symlinks e aplica as configurações. Os canais disponíveis são:
 
-- **`stable`** (padrão): última GitHub Release publicada, mais estável para o uso diário;
-- **qualquer outro valor**: nome de uma branch (ex.: `main`, `develop`) ou tag (ex.: `3.0.0`).
+- **`stable`** (padrão): última GitHub Release publicada (exige versão `>= 3.0.0`), mais estável para o uso diário;
+- **qualquer outro valor**: nome de uma branch (ex.: `main`, `develop`) ou tag (ex.: `3.0.0`); tags semver anteriores à `3.0.0` (como `1.0.0`, `2.0.0` e `v2.0.0`) são bloqueadas, enquanto tags não-semver continuam aceitas.
 
-Para instalar, o canal precisa ser uma branch ou tag com o layout atual do instalador (`scripts/sync-deps.sh`); tags de layouts anteriores só podem ser aplicadas em um clone já instalado via `dotfiles_update <tag>`. Ao executar novamente o instalador em um clone existente, o canal gravado é mantido, salvo se `DOTFILES_CHANNEL`/`DOTFILES_REF` for informado.
+Para instalar, o canal precisa ser uma branch ou tag com o layout atual do instalador (`scripts/sync-deps.sh`); tags não-semver seguem sujeitas a esse layout. Ao executar novamente o instalador em um clone existente, o canal gravado é mantido, salvo se `DOTFILES_CHANNEL`/`DOTFILES_REF` for informado.
 
 Para trocar de canal permanentemente:
 
@@ -360,7 +360,7 @@ Se a branch também alterar o próprio `install.sh`, use a URL da branch (e `DOT
 DOTFILES_REF=feature/sua-branch bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/feature/sua-branch/scripts/install.sh)"
 ```
 
-O CI roda em push para `main`, pull requests e push de tags. Releases `stable` são publicadas manualmente a partir de uma tag (ex.: `3.0.0`) somente após o CI passar; publique versões em ordem crescente, pois `stable` resolve pela release publicada mais recente.
+O CI roda em push para `main`, pull requests e push de tags. Releases `stable` são publicadas manualmente a partir de uma tag (ex.: `3.0.0`) somente após o CI passar; publique versões em ordem crescente, pois `stable` resolve pela release publicada mais recente. A `3.0.0` deve ser publicada imediatamente após o merge, pois o canal `stable` também exige versão `>= 3.0.0`.
 
 ---
 

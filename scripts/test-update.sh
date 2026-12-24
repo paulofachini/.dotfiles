@@ -8,11 +8,12 @@
 # - atualização seguindo o canal gravado
 # - checkout de tag, incluindo tag reescrita (force)
 # - erro para canal inexistente sem alterar o canal gravado
+# - bloqueio de tags semver < 3.0.0 (incluindo stable) e tags não-semver liberadas
 #
 # Uso: ./test-update.sh (executado pelo CI)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.0.0
+# Versão: 1.0.1
 # Licença: MIT
 # Dependências: bash, git, curl
 # =====================================================================================
@@ -68,9 +69,13 @@ git -C "$WORK/seed" add develop.txt
 git -C "$WORK/seed" commit -q -m "commit develop"
 git -C "$WORK/seed" push -q -u origin develop
 
-# Tag 1.0.0 na main
+# Tag 3.0.0 na main (versão mínima suportada) + tags legadas e não-semver
+git -C "$WORK/seed" tag 3.0.0 main
 git -C "$WORK/seed" tag 1.0.0 main
-git -C "$WORK/seed" push -q origin 1.0.0
+git -C "$WORK/seed" tag 2.0.0 main
+git -C "$WORK/seed" tag v2.0.0 main
+git -C "$WORK/seed" tag homologacao main
+git -C "$WORK/seed" push -q origin 3.0.0 1.0.0 2.0.0 v2.0.0 homologacao
 
 # Clone de trabalho
 git clone -q "$WORK/remote.git" "$WORK/work"
@@ -99,13 +104,13 @@ bash "$UPDATE_SCRIPT" apply main >/dev/null
 [[ "$(git -C "$WORK/work" config --local --get dotfiles.channel)" == "main" ]] || fail "canal main não foi persistido"
 ok "apply main ativa e grava o canal"
 
-# Tag 1.0.0: detached HEAD no commit da tag
-bash "$UPDATE_SCRIPT" apply 1.0.0 >/dev/null
+# Tag 3.0.0: detached HEAD no commit da tag
+bash "$UPDATE_SCRIPT" apply 3.0.0 >/dev/null
 if git -C "$WORK/work" symbolic-ref -q HEAD >/dev/null; then
-    fail "apply 1.0.0 deveria ficar em detached HEAD"
+    fail "apply 3.0.0 deveria ficar em detached HEAD"
 fi
-[[ "$(git -C "$WORK/work" rev-parse HEAD)" == "$(git -C "$WORK/work" rev-parse refs/tags/1.0.0)" ]] || fail "apply 1.0.0 não apontou para a tag"
-[[ "$(git -C "$WORK/work" config --local --get dotfiles.channel)" == "1.0.0" ]] || fail "canal 1.0.0 não foi persistido"
+[[ "$(git -C "$WORK/work" rev-parse HEAD)" == "$(git -C "$WORK/work" rev-parse refs/tags/3.0.0)" ]] || fail "apply 3.0.0 não apontou para a tag"
+[[ "$(git -C "$WORK/work" config --local --get dotfiles.channel)" == "3.0.0" ]] || fail "canal 3.0.0 não foi persistido"
 ok "apply de tag fica em detached HEAD e grava o canal"
 
 # Tag reescrita: mesmo nome, novo commit → update deve buscar com force
@@ -113,10 +118,10 @@ git -C "$WORK/seed" switch -q main
 printf 'main 2\n' > "$WORK/seed/main2.txt"
 git -C "$WORK/seed" add main2.txt
 git -C "$WORK/seed" commit -q -m "commit main 2"
-git -C "$WORK/seed" tag -f 1.0.0 main >/dev/null
-git -C "$WORK/seed" push -q --force origin 1.0.0
-NEW_TAG_COMMIT="$(git -C "$WORK/seed" rev-parse 1.0.0)"
-bash "$UPDATE_SCRIPT" apply 1.0.0 >/dev/null
+git -C "$WORK/seed" tag -f 3.0.0 main >/dev/null
+git -C "$WORK/seed" push -q --force origin 3.0.0
+NEW_TAG_COMMIT="$(git -C "$WORK/seed" rev-parse 3.0.0)"
+bash "$UPDATE_SCRIPT" apply 3.0.0 >/dev/null
 [[ "$(git -C "$WORK/work" rev-parse HEAD)" == "$NEW_TAG_COMMIT" ]] || fail "tag reescrita não foi atualizada (fetch --tags --force)"
 ok "tag reescrita é atualizada no update"
 
@@ -124,8 +129,34 @@ ok "tag reescrita é atualizada no update"
 if bash "$UPDATE_SCRIPT" apply nao-existe >/dev/null 2>&1; then
     fail "apply de canal inexistente deveria falhar"
 fi
-[[ "$(git -C "$WORK/work" config --local --get dotfiles.channel)" == "1.0.0" ]] || fail "canal gravado foi alterado após falha"
+[[ "$(git -C "$WORK/work" config --local --get dotfiles.channel)" == "3.0.0" ]] || fail "canal gravado foi alterado após falha"
 ok "canal inexistente falha sem alterar o canal gravado"
+
+# Tags semver < 3.0.0 são bloqueadas sem alterar HEAD, arquivos ou canal
+LEGACY_ERR="$WORK/legacy-err"
+CURRENT_HEAD="$(git -C "$WORK/work" rev-parse HEAD)"
+CURRENT_CHANNEL="$(git -C "$WORK/work" config --local --get dotfiles.channel)"
+printf 'preservar\n' > "$WORK/work/untracked.tmp"
+for legacy in 1.0.0 2.0.0 v2.0.0; do
+    if bash "$UPDATE_SCRIPT" apply "$legacy" >/dev/null 2>"$LEGACY_ERR"; then
+        fail "apply $legacy deveria ser bloqueado (< 3.0.0)"
+    fi
+    grep -q ">= 3.0.0" "$LEGACY_ERR" || fail "bloqueio de $legacy não mencionou versão mínima: $(cat "$LEGACY_ERR")"
+    [[ "$(git -C "$WORK/work" rev-parse HEAD)" == "$CURRENT_HEAD" ]] || fail "apply $legacy alterou HEAD"
+    [[ "$(git -C "$WORK/work" config --local --get dotfiles.channel)" == "$CURRENT_CHANNEL" ]] || fail "apply $legacy alterou o canal gravado"
+    [[ -f "$WORK/work/untracked.tmp" ]] || fail "apply $legacy apagou arquivo não rastreado"
+done
+rm -f "$WORK/work/untracked.tmp"
+ok "tags semver < 3.0.0 são bloqueadas sem alterar o clone"
+
+# Tag não-semver continua liberada
+bash "$UPDATE_SCRIPT" apply homologacao >/dev/null
+if git -C "$WORK/work" symbolic-ref -q HEAD >/dev/null; then
+    fail "apply homologacao deveria ficar em detached HEAD"
+fi
+[[ "$(git -C "$WORK/work" rev-parse HEAD)" == "$(git -C "$WORK/work" rev-parse refs/tags/homologacao)" ]] || fail "apply homologacao não apontou para a tag"
+[[ "$(git -C "$WORK/work" config --local --get dotfiles.channel)" == "homologacao" ]] || fail "canal homologacao não foi persistido"
+ok "tag não-semver continua liberada"
 
 # --- Sincronização de dependências --------------------------------------------
 # Altera um manifesto no remoto e aplica com DOTFILES_SKIP_DEPS desligado:
@@ -143,16 +174,51 @@ ok "alteração de manifesto executa sync-deps.sh"
 
 # --- Canal stable com release mockada (sem rede) -----------------------------
 mkdir -p "$WORK/mock/releases/tag"
-: > "$WORK/mock/releases/tag/1.0.0"
-MOCK_RELEASES_URL="file://$WORK/mock/releases/tag/1.0.0"
-[[ "$(DOTFILES_RELEASES_LATEST_URL="$MOCK_RELEASES_URL" bash "$UPDATE_SCRIPT" resolve stable)" == "tag 1.0.0" ]] || fail "resolve stable mockado deveria retornar 'tag 1.0.0'"
+: > "$WORK/mock/releases/tag/3.0.0"
+: > "$WORK/mock/releases/tag/2.0.0"
+OLD_RELEASES_URL="file://$WORK/mock/releases/tag/2.0.0"
+OLD_ERR="$WORK/old-stable-err"
+if DOTFILES_RELEASES_LATEST_URL="$OLD_RELEASES_URL" bash "$UPDATE_SCRIPT" resolve stable >/dev/null 2>"$OLD_ERR"; then
+    fail "resolve stable mockado para 2.0.0 deveria ser bloqueado"
+fi
+grep -q ">= 3.0.0" "$OLD_ERR" || fail "bloqueio de stable 2.0.0 não mencionou versão mínima: $(cat "$OLD_ERR")"
+CURRENT_HEAD="$(git -C "$WORK/work" rev-parse HEAD)"
+printf 'preservar stable\n' > "$WORK/work/untracked-stable.tmp"
+if DOTFILES_RELEASES_LATEST_URL="$OLD_RELEASES_URL" bash "$UPDATE_SCRIPT" apply stable >/dev/null 2>"$OLD_ERR"; then
+    fail "apply stable mockado para 2.0.0 deveria ser bloqueado"
+fi
+grep -q ">= 3.0.0" "$OLD_ERR" || fail "apply stable 2.0.0 não mencionou versão mínima: $(cat "$OLD_ERR")"
+[[ "$(git -C "$WORK/work" rev-parse HEAD)" == "$CURRENT_HEAD" ]] || fail "apply stable 2.0.0 alterou HEAD"
+[[ "$(git -C "$WORK/work" config --local --get dotfiles.channel)" == "main" ]] || fail "apply stable 2.0.0 alterou o canal gravado"
+[[ -f "$WORK/work/untracked-stable.tmp" ]] || fail "apply stable 2.0.0 apagou arquivo não rastreado"
+rm -f "$WORK/work/untracked-stable.tmp"
+ok "stable abaixo de 3.0.0 é bloqueado sem alterar o clone"
+
+MOCK_RELEASES_URL="file://$WORK/mock/releases/tag/3.0.0"
+[[ "$(DOTFILES_RELEASES_LATEST_URL="$MOCK_RELEASES_URL" bash "$UPDATE_SCRIPT" resolve stable)" == "tag 3.0.0" ]] || fail "resolve stable mockado deveria retornar 'tag 3.0.0'"
 DOTFILES_RELEASES_LATEST_URL="$MOCK_RELEASES_URL" bash "$UPDATE_SCRIPT" apply stable >/dev/null
 if git -C "$WORK/work" symbolic-ref -q HEAD >/dev/null; then
     fail "apply stable deveria ficar em detached HEAD"
 fi
-[[ "$(git -C "$WORK/work" rev-parse HEAD)" == "$(git -C "$WORK/work" rev-parse refs/tags/1.0.0)" ]] || fail "apply stable não apontou para a tag da release"
+[[ "$(git -C "$WORK/work" rev-parse HEAD)" == "$(git -C "$WORK/work" rev-parse refs/tags/3.0.0)" ]] || fail "apply stable não apontou para a tag da release"
 [[ "$(git -C "$WORK/work" config --local --get dotfiles.channel)" == "stable" ]] || fail "canal stable não foi persistido"
 ok "resolve/apply stable com release mockada"
+
+# --- Falha de rede deve ser distinguida de canal inexistente ------------------
+NET_ERR="$WORK/net-err"
+if DOTFILES_RELEASES_LATEST_URL="http://" bash "$UPDATE_SCRIPT" resolve stable >/dev/null 2>"$NET_ERR"; then
+    fail "resolve stable com falha de rede deveria falhar"
+fi
+grep -q "Falha ao consultar" "$NET_ERR" || fail "erro de rede em resolve stable não foi distinguido: $(cat "$NET_ERR")"
+if DOTFILES_RELEASES_LATEST_URL="http://" bash "$UPDATE_SCRIPT" apply stable >/dev/null 2>"$NET_ERR"; then
+    fail "apply stable com falha de rede deveria falhar"
+fi
+grep -q "Falha ao consultar" "$NET_ERR" || fail "erro de rede em apply stable não foi distinguido: $(cat "$NET_ERR")"
+if DOTFILES_ARCHIVE_BASE="http://" bash "$UPDATE_SCRIPT" resolve nao-existe >/dev/null 2>"$NET_ERR"; then
+    fail "resolve com falha de rede no archive deveria falhar"
+fi
+grep -q "Falha ao consultar o GitHub" "$NET_ERR" || fail "erro de rede em ref_exists não foi distinguido: $(cat "$NET_ERR")"
+ok "falha de rede é distinguida de canal inexistente"
 
 # --- Resolução de canais (depende de rede) -----------------------------------
 if [[ "${SKIP_NETWORK_TESTS:-0}" == "1" ]]; then
@@ -160,15 +226,22 @@ if [[ "${SKIP_NETWORK_TESTS:-0}" == "1" ]]; then
 else
     [[ "$(bash "$UPDATE_SCRIPT" resolve main)" == "branch main" ]] || fail "resolve main deveria retornar 'branch main'"
     ok "resolve main → branch"
-    [[ "$(bash "$UPDATE_SCRIPT" resolve 1.0.0)" == "tag 1.0.0" ]] || fail "resolve 1.0.0 deveria retornar 'tag 1.0.0' (tag sem scripts/sync-deps.sh)"
-    ok "resolve 1.0.0 → tag"
-    [[ "$(bash "$UPDATE_SCRIPT" resolve 2.0.0)" == "tag 2.0.0" ]] || fail "resolve 2.0.0 deveria retornar 'tag 2.0.0'"
-    ok "resolve 2.0.0 → tag"
-    STABLE="$(bash "$UPDATE_SCRIPT" resolve stable)" || fail "resolve stable falhou"
-    if [[ ! "$STABLE" =~ ^tag\ v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-        fail "resolve stable retornou valor inesperado: $STABLE"
+    for legacy in 1.0.0 2.0.0; do
+        if bash "$UPDATE_SCRIPT" resolve "$legacy" >/dev/null 2>"$NET_ERR"; then
+            fail "resolve $legacy deveria ser bloqueado (< 3.0.0)"
+        fi
+        grep -q ">= 3.0.0" "$NET_ERR" || fail "resolve $legacy não informou versão mínima: $(cat "$NET_ERR")"
+    done
+    ok "resolve bloqueia tags semver < 3.0.0"
+    if STABLE="$(bash "$UPDATE_SCRIPT" resolve stable 2>"$NET_ERR")"; then
+        if [[ ! "$STABLE" =~ ^tag\ v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            fail "resolve stable retornou valor inesperado: $STABLE"
+        fi
+        ok "resolve stable → $STABLE"
+    else
+        grep -q ">= 3.0.0" "$NET_ERR" || fail "resolve stable falhou por motivo inesperado: $(cat "$NET_ERR")"
+        ok "resolve stable bloqueado enquanto última release for < 3.0.0"
     fi
-    ok "resolve stable → $STABLE"
 fi
 
 printf "🎉 Testes de canais e update concluídos com sucesso!\n"

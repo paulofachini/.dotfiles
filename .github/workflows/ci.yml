@@ -7,7 +7,7 @@
 # Uso: executado automaticamente em push para main, push de tags e em pull request para main.
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 2.3.1
+# Versão: 2.3.2
 # Licença: MIT
 # =====================================================================================
 
@@ -78,9 +78,18 @@ jobs:
       - name: Validar canal da tag publicada
         if: startsWith(github.ref, 'refs/tags/')
         run: |
-          resolved="$(bash scripts/update.sh resolve "${GITHUB_REF_NAME}")"
-          echo "Canal ${GITHUB_REF_NAME} → ${resolved}"
-          [[ "$resolved" == "tag ${GITHUB_REF_NAME}" ]]
+          tag="${GITHUB_REF_NAME}"
+          if [[ "$tag" =~ ^v?([0-9]+)\.[0-9]+\.[0-9]+$ ]] && (( 10#${BASH_REMATCH[1]} < 3 )); then
+            if bash scripts/update.sh resolve "$tag" >/dev/null 2>&1; then
+              echo "❌ Tag legada '$tag' deveria ser bloqueada (< 3.0.0)."
+              exit 1
+            fi
+            echo "✅ Tag legada '$tag' bloqueada corretamente (< 3.0.0)."
+          else
+            resolved="$(bash scripts/update.sh resolve "$tag")"
+            echo "Canal ${tag} → ${resolved}"
+            [[ "$resolved" == "tag ${tag}" ]]
+          fi
 
   instalacao:
     name: 📦 Instalação completa (${{ matrix.os }})

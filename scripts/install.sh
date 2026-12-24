@@ -13,7 +13,7 @@
 # Canais: DOTFILES_CHANNEL=stable (padrão, última release) ou branch/tag
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.10.1
+# Versão: 3.10.2
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | macOS: Homebrew
 # Plataformas: Linux/WSL (Ubuntu/Debian) | macOS
@@ -62,6 +62,15 @@ DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 REPO_SLUG="${DOTFILES_REPO_SLUG:-paulofachini/.dotfiles}"
 REPO_URL="https://github.com/$REPO_SLUG.git"
 
+# Codifica os caracteres que quebram o path/URL de uma ref Git
+urlencode_ref() {
+  local ref="$1"
+  ref="${ref//%/%25}"
+  ref="${ref//#/%23}"
+  ref="${ref//\?/%3F}"
+  printf '%s' "$ref"
+}
+
 # Resolve o canal de instalação/atualização:
 # 1) DOTFILES_CHANNEL explícito
 # 2) DOTFILES_REF (compatibilidade com testes/CI)
@@ -92,8 +101,9 @@ else
   UPDATE_SCRIPT="$(mktemp)"
   _update_urls=()
   if [[ "$DOTFILES_CHANNEL" != "stable" ]]; then
-    _update_urls+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/heads/$DOTFILES_CHANNEL/scripts/update.sh")
-    _update_urls+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/tags/$DOTFILES_CHANNEL/scripts/update.sh")
+    _encoded_channel="$(urlencode_ref "$DOTFILES_CHANNEL")"
+    _update_urls+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/heads/$_encoded_channel/scripts/update.sh")
+    _update_urls+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/tags/$_encoded_channel/scripts/update.sh")
   fi
   _update_urls+=("https://raw.githubusercontent.com/$REPO_SLUG/main/scripts/update.sh")
   _update_fetched=0
@@ -123,10 +133,11 @@ CANDIDATE_BASES=()
 if [[ -n "${DOTFILES_RAW_BASE:-}" ]]; then
   CANDIDATE_BASES+=("$DOTFILES_RAW_BASE")
 else
+  _encoded_target_ref="$(urlencode_ref "$TARGET_REF")"
   if [[ "$TARGET_KIND" == "tag" ]]; then
-    CANDIDATE_BASES+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/tags/$TARGET_REF")
+    CANDIDATE_BASES+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/tags/$_encoded_target_ref")
   else
-    CANDIDATE_BASES+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/heads/$TARGET_REF")
+    CANDIDATE_BASES+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/heads/$_encoded_target_ref")
   fi
 fi
 

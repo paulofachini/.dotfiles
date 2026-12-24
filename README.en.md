@@ -100,10 +100,10 @@ dotfiles_update
 
 This command updates the repository through the configured channel, recreates symlinks, and applies the configuration. The available channels are:
 
-- **`stable`** (default): latest published GitHub Release, more stable for daily use;
-- **any other value**: a branch name (e.g., `main`, `develop`) or tag (e.g., `3.0.0`).
+- **`stable`** (default): latest published GitHub Release (requires version `>= 3.0.0`), more stable for daily use;
+- **any other value**: a branch name (e.g., `main`, `develop`) or tag (e.g., `3.0.0`); semantic version tags older than `3.0.0` (such as `1.0.0`, `2.0.0`, and `v2.0.0`) are blocked, while non-semver tags remain accepted.
 
-For installation, the channel must be a branch or tag with the current installer layout (`scripts/sync-deps.sh`); tags from older layouts can only be applied to an existing clone via `dotfiles_update <tag>`. Re-running the installer on an existing clone keeps the stored channel unless `DOTFILES_CHANNEL`/`DOTFILES_REF` is provided.
+For installation, the channel must be a branch or tag with the current installer layout (`scripts/sync-deps.sh`); non-semver tags remain subject to that layout. Re-running the installer on an existing clone keeps the stored channel unless `DOTFILES_CHANNEL`/`DOTFILES_REF` is provided.
 
 To permanently switch channels:
 
@@ -360,7 +360,7 @@ If the branch also changes `install.sh` itself, use the branch URL (and `DOTFILE
 DOTFILES_REF=feature/your-branch bash -c "$(curl -fsSL https://raw.githubusercontent.com/paulofachini/.dotfiles/feature/your-branch/scripts/install.sh)"
 ```
 
-CI runs on pushes to `main`, pull requests, and tag pushes. `stable` releases are published manually from a tag (e.g., `3.0.0`) only after CI passes; publish versions in ascending order, since `stable` resolves to the most recently published release.
+CI runs on pushes to `main`, pull requests, and tag pushes. `stable` releases are published manually from a tag (e.g., `3.0.0`) only after CI passes; publish versions in ascending order, since `stable` resolves to the most recently published release. `3.0.0` must be published immediately after the merge, because the `stable` channel also requires version `>= 3.0.0`.
 
 ---
 
