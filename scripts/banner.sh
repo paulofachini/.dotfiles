@@ -10,7 +10,7 @@
 # Uso: ./banner.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.4.0
+# Versão: 1.4.1
 # Licença: MIT
 # Dependências: bash, zsh
 # =====================================================================================
@@ -122,7 +122,7 @@ print_text() {
   printf "%s📌 Mais comandos úteis:%s\n" "$BOLD" "$RESET"
   printf "  • 💡 %sdotfiles_help%s      — mostra esta ajuda.\n" "$VERDE" "$RESET"
   printf "  • 🎨 %sdotfiles_theme%s     — altera o tema do terminal.\n" "$VERDE" "$RESET"
-  printf "  • 🔄 %sdotfiles_update%s    — atualiza os dotfiles buscando as novidades da branch main.\n\n" "$VERDE" "$RESET"
+  printf "  • 🔄 %sdotfiles_update%s    — atualiza os dotfiles pelo canal configurado (padrão: stable).\n\n" "$VERDE" "$RESET"
 
   printf "%sLinks:%s\n" "$BOLD" "$RESET"
   printf "  • 📚 Repositório: %shttps://github.com/paulofachini/.dotfiles%s\n" "$AZUL" "$RESET"

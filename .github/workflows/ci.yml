@@ -4,10 +4,10 @@
 # Valida a sintaxe dos scripts Bash/Zsh, roda shellcheck e executa a instalação
 # completa em matriz Linux/macOS.
 #
-# Uso: executado automaticamente em push para main e em pull request para main.
+# Uso: executado automaticamente em push para main, push de tags e em pull request para main.
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 2.2.4
+# Versão: 2.3.3
 # Licença: MIT
 # =====================================================================================
 
@@ -16,6 +16,7 @@ name: 🧪 CI
 on:
   push:
     branches: [main]
+    tags: ['[0-9]*', 'v[0-9]*']
   pull_request:
     branches: [main]
 
@@ -61,6 +62,35 @@ jobs:
             zsh -n "$f"
           done
 
+  canais:
+    name: 📡 Canais e update
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Em tags antigas os scripts novos podem não existir na tag: valida com a main
+          ref: ${{ github.ref_type == 'tag' && 'main' || github.ref }}
+
+      - name: Testar resolução de canais e sincronização
+        run: bash scripts/test-update.sh
+
+      - name: Validar canal da tag publicada
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [[ "$tag" =~ ^v?([0-9]+)\.[0-9]+\.[0-9]+$ ]] && (( 10#${BASH_REMATCH[1]} < 3 )); then
+            if bash scripts/update.sh resolve "$tag" >/dev/null 2>&1; then
+              echo "❌ Tag legada '$tag' deveria ser bloqueada (< 3.0.0)."
+              exit 1
+            fi
+            echo "✅ Tag legada '$tag' bloqueada corretamente (< 3.0.0)."
+          else
+            resolved="$(bash scripts/update.sh resolve "$tag")"
+            echo "Canal ${tag} → ${resolved}"
+            [[ "$resolved" == "tag ${tag}" ]]
+          fi
+
   instalacao:
     name: 📦 Instalação completa (${{ matrix.os }})
     runs-on: ${{ matrix.runs-on }}
@@ -82,14 +112,19 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           docker build -t dotfiles-test .
-          docker run --rm dotfiles-test /bin/bash -c \
+          docker run --rm -e DOTFILES_CHANNEL=main dotfiles-test /bin/bash -c \
             "chmod +x .dotfiles/scripts/install.sh .dotfiles/scripts/test.sh && .dotfiles/scripts/install.sh && .dotfiles/scripts/test.sh"
 
       - name: Instalar e testar (macOS - nativo)
         if: runner.os == 'macOS'
         run: |
           chmod +x scripts/install.sh scripts/test.sh
-          DOTFILES_REF="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" ./scripts/install.sh
+          TARGET_CHANNEL="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          if [[ -f scripts/update.sh ]] && ! bash scripts/update.sh resolve "$TARGET_CHANNEL" >/dev/null 2>&1; then
+            echo "⚠️ Canal '$TARGET_CHANNEL' não existe no repositório; usando main."
+            TARGET_CHANNEL="main"
+          fi
+          DOTFILES_CHANNEL="$TARGET_CHANNEL" DOTFILES_REF="$TARGET_CHANNEL" ./scripts/install.sh
           ./scripts/test.sh
 
       - name: Verificar instalação (macOS)
