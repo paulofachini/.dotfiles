@@ -16,7 +16,7 @@
 # Use DOTFILES_SKIP_DEPS=1 para pular a sincronização de dependências.
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 1.0.1
+# Versão: 1.0.0
 # Licença: MIT
 # Dependências: bash, git, curl
 # =====================================================================================
@@ -25,8 +25,8 @@ set -e
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 REPO_SLUG="${DOTFILES_REPO_SLUG:-paulofachini/.dotfiles}"
-RAW_BASE="https://raw.githubusercontent.com/$REPO_SLUG"
-RELEASES_LATEST_URL="https://github.com/$REPO_SLUG/releases/latest"
+ARCHIVE_BASE="https://github.com/$REPO_SLUG/archive"
+RELEASES_LATEST_URL="${DOTFILES_RELEASES_LATEST_URL:-https://github.com/$REPO_SLUG/releases/latest}"
 
 err() {
     printf "❌ %s\n" "$1" >&2
@@ -53,6 +53,24 @@ resolve_stable_tag() {
     printf '%s\n' "$tag"
 }
 
+# Codifica os caracteres que quebram o path/URL de uma ref Git
+urlencode_ref() {
+    local ref="$1"
+    ref="${ref//%/%25}"
+    ref="${ref//#/%23}"
+    ref="${ref//\?/%3F}"
+    printf '%s' "$ref"
+}
+
+# Verifica se a ref existe no GitHub sem depender do layout de arquivos da ref
+# (archive retorna 200 quando heads/tags/<ref> existe e 404 caso contrário).
+ref_exists() {
+    local kind="$1" ref="$2" encoded code
+    encoded="$(urlencode_ref "$ref")"
+    code="$(curl -sIL -o /dev/null -w '%{http_code}' "$ARCHIVE_BASE/refs/${kind}/${encoded}.tar.gz" 2>/dev/null || true)"
+    [[ "$code" == "200" ]]
+}
+
 # Imprime "tag <ref>" ou "branch <ref>" para o canal informado.
 # "stable" → última release; demais valores → branch (ou tag, se não houver branch).
 resolve_channel() {
@@ -72,11 +90,11 @@ resolve_channel() {
         return 0
     fi
 
-    if curl -fsSL -o /dev/null --head "${RAW_BASE}/refs/heads/${channel}/scripts/sync-deps.sh" 2>/dev/null; then
+    if ref_exists heads "$channel"; then
         printf 'branch %s\n' "$channel"
         return 0
     fi
-    if curl -fsSL -o /dev/null --head "${RAW_BASE}/refs/tags/${channel}/scripts/sync-deps.sh" 2>/dev/null; then
+    if ref_exists tags "$channel"; then
         printf 'tag %s\n' "$channel"
         return 0
     fi
@@ -131,14 +149,24 @@ apply_channel() {
     # A atualização é destrutiva por definição: descarta alterações locais
     # rastreadas e arquivos não rastreados (preserva ignorados, como .p10k.zsh)
     # antes de trocar de ref, evitando conflitos no switch.
-    git reset --hard --quiet HEAD
-    git clean -fdq
+    if ! git reset --hard --quiet HEAD; then
+        err "Falha ao descartar alterações locais antes de atualizar."
+        return 1
+    fi
+    if ! git clean -fdq; then
+        err "Falha ao limpar arquivos não rastreados antes de atualizar."
+        return 1
+    fi
 
     if [[ "$target_kind" == "branch" ]]; then
         if git show-ref --verify --quiet "refs/heads/$target_ref"; then
             git switch "$target_ref" || { err "Falha ao trocar para a branch $target_ref."; return 1; }
         else
-            git switch -c "$target_ref" --track "origin/$target_ref" || { err "Falha ao criar branch $target_ref rastreando origin/$target_ref."; return 1; }
+            if git show-ref --verify --quiet "refs/tags/$target_ref"; then
+                err "Não foi possível criar a branch local '$target_ref': já existe uma tag com esse nome no clone. Remova a tag local (git tag -d $target_ref) e tente novamente."
+                return 1
+            fi
+            git switch -c "$target_ref" --track "refs/remotes/origin/$target_ref" || { err "Falha ao criar branch $target_ref rastreando origin/$target_ref."; return 1; }
         fi
         target_commit="$(git rev-parse "origin/$target_ref")"
     else
@@ -148,14 +176,16 @@ apply_channel() {
                 return 1
             fi
         fi
-        git switch --detach "$target_ref" || { err "Falha ao trocar para a tag $target_ref."; return 1; }
+        git switch --detach "refs/tags/$target_ref" || { err "Falha ao trocar para a tag $target_ref."; return 1; }
         target_commit="$(git rev-parse "refs/tags/$target_ref^{commit}")"
     fi
 
     git reset --hard --quiet "$target_commit" || { err "Falha ao sincronizar com $target_ref."; return 1; }
 
     # Garante permissões de execução nos scripts (novos scripts podem vir sem +x)
-    chmod +x "$DOTFILES_DIR/scripts/"*.sh
+    if compgen -G "$DOTFILES_DIR/scripts/*.sh" >/dev/null; then
+        chmod +x "$DOTFILES_DIR/scripts/"*.sh
+    fi
 
     # Persiste o nome do canal (não a tag resolvida) no config local do clone
     git config --local dotfiles.channel "$channel"

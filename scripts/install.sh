@@ -13,7 +13,7 @@
 # Canais: DOTFILES_CHANNEL=stable (padrão, última release) ou branch/tag
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 3.10.0
+# Versão: 3.10.1
 # Licença: MIT
 # Dependências: bash, curl, git | Linux: sudo (apt-get) | macOS: Homebrew
 # Plataformas: Linux/WSL (Ubuntu/Debian) | macOS
@@ -55,11 +55,25 @@ fi
 
 OS=$(detect_os)
 
+# Diretório de instalação dos dotfiles (permite override para testes)
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
+
+# Repositório de origem (permite override para testes)
+REPO_SLUG="${DOTFILES_REPO_SLUG:-paulofachini/.dotfiles}"
+REPO_URL="https://github.com/$REPO_SLUG.git"
+
 # Resolve o canal de instalação/atualização:
 # 1) DOTFILES_CHANNEL explícito
 # 2) DOTFILES_REF (compatibilidade com testes/CI)
-# 3) branch do clone local (execução via bash scripts/install.sh)
-# 4) padrão: stable (última GitHub Release)
+# 3) canal gravado no clone existente (dotfiles.channel)
+# 4) branch do clone local (execução via bash scripts/install.sh)
+# 5) padrão: stable (última GitHub Release)
+if [[ -z "${DOTFILES_CHANNEL:-}" && -z "${DOTFILES_REF:-}" && -e "$DOTFILES_DIR/.git" ]]; then
+  _stored_channel="$(git -C "$DOTFILES_DIR" config --local --get dotfiles.channel 2>/dev/null || true)"
+  if [[ -n "$_stored_channel" ]]; then
+    DOTFILES_CHANNEL="$_stored_channel"
+  fi
+fi
 if [[ -z "${DOTFILES_CHANNEL:-}" && -z "${DOTFILES_REF:-}" \
   && -n "${BASH_SOURCE[0]}" && -e "$SCRIPT_DIR/../.git" ]]; then
   _detected_ref=$(cd "$SCRIPT_DIR/.." && git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
@@ -70,12 +84,26 @@ fi
 DOTFILES_CHANNEL="${DOTFILES_CHANNEL:-${DOTFILES_REF:-stable}}"
 
 # Obtém scripts/update.sh do próprio bootstrap (fonte única da lógica de canais).
-# Em modo local usa a cópia do clone; em curl pipe baixa da main (bootstrap).
+# Em modo local usa a cópia do clone; em curl pipe tenta o próprio canal
+# (heads/tags) e cai para a main (bootstrap compatível com releases antigas).
 if [[ $_is_curl_pipe -eq 0 && -f "$SCRIPT_DIR/update.sh" ]]; then
   UPDATE_SCRIPT="$SCRIPT_DIR/update.sh"
 else
   UPDATE_SCRIPT="$(mktemp)"
-  if ! curl -fsSL "https://raw.githubusercontent.com/paulofachini/.dotfiles/main/scripts/update.sh" -o "$UPDATE_SCRIPT"; then
+  _update_urls=()
+  if [[ "$DOTFILES_CHANNEL" != "stable" ]]; then
+    _update_urls+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/heads/$DOTFILES_CHANNEL/scripts/update.sh")
+    _update_urls+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/tags/$DOTFILES_CHANNEL/scripts/update.sh")
+  fi
+  _update_urls+=("https://raw.githubusercontent.com/$REPO_SLUG/main/scripts/update.sh")
+  _update_fetched=0
+  for _update_url in "${_update_urls[@]}"; do
+    if curl -fsSL "$_update_url" -o "$UPDATE_SCRIPT"; then
+      _update_fetched=1
+      break
+    fi
+  done
+  if [[ "$_update_fetched" -ne 1 ]]; then
     error "Não foi possível obter scripts/update.sh."
   fi
 fi
@@ -96,9 +124,9 @@ if [[ -n "${DOTFILES_RAW_BASE:-}" ]]; then
   CANDIDATE_BASES+=("$DOTFILES_RAW_BASE")
 else
   if [[ "$TARGET_KIND" == "tag" ]]; then
-    CANDIDATE_BASES+=("https://raw.githubusercontent.com/paulofachini/.dotfiles/refs/tags/$TARGET_REF")
+    CANDIDATE_BASES+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/tags/$TARGET_REF")
   else
-    CANDIDATE_BASES+=("https://raw.githubusercontent.com/paulofachini/.dotfiles/refs/heads/$TARGET_REF")
+    CANDIDATE_BASES+=("https://raw.githubusercontent.com/$REPO_SLUG/refs/heads/$TARGET_REF")
   fi
 fi
 
@@ -122,13 +150,10 @@ fetch_repo_file() {
   return 1
 }
 
-# Diretório de instalação dos dotfiles (permite override para testes)
-DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
-
 # Sincronizar dependências (delegado para sync-deps.sh)
 # Usa fetch_repo_file para funcionar tanto no clone local quanto via curl pipe
 SYNC_DEPS_SCRIPT="$(fetch_repo_file "scripts/sync-deps.sh")" || \
-  error "Não foi possível obter scripts/sync-deps.sh."
+  error "Não foi possível obter scripts/sync-deps.sh (o canal '$DOTFILES_CHANNEL' pode ser de um layout anterior ao instalador atual)."
 # Garante que sync-deps.sh também baixe manifestos do ref alvo (canal)
 DOTFILES_RAW_BASE="${CANDIDATE_BASES[0]}" bash "$SYNC_DEPS_SCRIPT"
 # Se foi baixado (curl pipe), limpa o temp
@@ -138,7 +163,7 @@ DOTFILES_RAW_BASE="${CANDIDATE_BASES[0]}" bash "$SYNC_DEPS_SCRIPT"
 if [ ! -d "$DOTFILES_DIR" ]; then
   printf "📂 Clonando o repositório .dotfiles (canal: %s, ref: %s)...\n" "$DOTFILES_CHANNEL" "$TARGET_REF"
   # Sem --single-branch: o dotupdate precisa alternar entre canais/branches.
-  if ! git clone --branch "$TARGET_REF" https://github.com/paulofachini/.dotfiles.git "$DOTFILES_DIR" >/dev/null 2>&1; then
+  if ! git clone --branch "$TARGET_REF" "$REPO_URL" "$DOTFILES_DIR" >/dev/null 2>&1; then
     error "Falha ao clonar o repositório .dotfiles (canal: $DOTFILES_CHANNEL, ref: $TARGET_REF)."
   fi
   # Persiste o nome do canal (não a tag resolvida) no config local do clone

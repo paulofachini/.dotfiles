@@ -103,6 +103,8 @@ Este comando atualiza o repositório pelo canal configurado, recria os symlinks 
 - **`stable`** (padrão): última GitHub Release publicada, mais estável para o uso diário;
 - **qualquer outro valor**: nome de uma branch (ex.: `main`, `develop`) ou tag (ex.: `3.0.0`).
 
+Para instalar, o canal precisa ser uma branch ou tag com o layout atual do instalador (`scripts/sync-deps.sh`); tags de layouts anteriores só podem ser aplicadas em um clone já instalado via `dotfiles_update <tag>`. Ao executar novamente o instalador em um clone existente, o canal gravado é mantido, salvo se `DOTFILES_CHANNEL`/`DOTFILES_REF` for informado.
+
 Para trocar de canal permanentemente:
 
 ```shell

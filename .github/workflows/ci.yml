@@ -7,7 +7,7 @@
 # Uso: executado automaticamente em push para main, push de tags e em pull request para main.
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Dezembro 2026 | Atualizado: Dezembro 2026
-# Versão: 2.3.0
+# Versão: 2.3.1
 # Licença: MIT
 # =====================================================================================
 
@@ -68,6 +68,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Em tags antigas os scripts novos podem não existir na tag: valida com a main
+          ref: ${{ github.ref_type == 'tag' && 'main' || github.ref }}
 
       - name: Testar resolução de canais e sincronização
         run: bash scripts/test-update.sh
@@ -107,7 +110,12 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           chmod +x scripts/install.sh scripts/test.sh
-          DOTFILES_CHANNEL="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" ./scripts/install.sh
+          TARGET_CHANNEL="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          if [[ -f scripts/update.sh ]] && ! bash scripts/update.sh resolve "$TARGET_CHANNEL" >/dev/null 2>&1; then
+            echo "⚠️ Canal '$TARGET_CHANNEL' não existe no repositório; usando main."
+            TARGET_CHANNEL="main"
+          fi
+          DOTFILES_CHANNEL="$TARGET_CHANNEL" DOTFILES_REF="$TARGET_CHANNEL" ./scripts/install.sh
           ./scripts/test.sh
 
       - name: Verificar instalação (macOS)

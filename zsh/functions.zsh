@@ -72,10 +72,18 @@ dothelp() {
 # =====================================================================================
 dotupdate() {
     local channel="${1:-}"
+    local update_script="$DOTFILES_DIR/scripts/update.sh"
     local -a update_args=(apply)
     [[ -n "$channel" ]] && update_args+=("$channel")
 
-    if ! bash "$DOTFILES_DIR/scripts/update.sh" "${update_args[@]}"; then
+    if [ ! -f "$update_script" ]; then
+        echo "❌ $update_script não encontrado."
+        echo "   Execute novamente o instalador para atualizar o clone para uma versão com canais."
+        cd "$HOME" || true
+        return 1
+    fi
+
+    if ! bash "$update_script" "${update_args[@]}"; then
         cd "$HOME" || true
         return 1
     fi

@@ -103,6 +103,8 @@ This command updates the repository through the configured channel, recreates sy
 - **`stable`** (default): latest published GitHub Release, more stable for daily use;
 - **any other value**: a branch name (e.g., `main`, `develop`) or tag (e.g., `3.0.0`).
 
+For installation, the channel must be a branch or tag with the current installer layout (`scripts/sync-deps.sh`); tags from older layouts can only be applied to an existing clone via `dotfiles_update <tag>`. Re-running the installer on an existing clone keeps the stored channel unless `DOTFILES_CHANNEL`/`DOTFILES_REF` is provided.
+
 To permanently switch channels:
 
 ```shell

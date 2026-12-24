@@ -10,7 +10,7 @@
 # Uso: ./banner.sh (chamado automaticamente pelo install.sh ou manualmente)
 # Autor: Paulo Luiz Fachini <paulofachini@gmail.com>
 # Data: Outubro 2025 | Atualizado: Dezembro 2026
-# Versão: 1.5.0
+# Versão: 1.4.1
 # Licença: MIT
 # Dependências: bash, zsh
 # =====================================================================================
